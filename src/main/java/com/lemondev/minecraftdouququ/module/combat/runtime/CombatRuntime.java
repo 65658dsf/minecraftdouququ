@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class CombatRuntime {
+    private static final String DRAW_RESULT_ID = "draw";
     private static final double DUEL_TARGET_RANGE = 20.0D;
     private static final double DUEL_MELEE_RANGE = 2.6D;
     private static final CombatRuntime INSTANCE = new CombatRuntime();
@@ -42,6 +43,8 @@ public final class CombatRuntime {
     private final CombatDataStore dataStore = new CombatDataStore();
     private String lastWinnerFactionId;
     private boolean duelStarted;
+    private int previousRedAlive;
+    private int previousBlueAlive;
 
     private CombatRuntime() {
     }
@@ -136,6 +139,9 @@ public final class CombatRuntime {
         }
         duelStarted = true;
         lastWinnerFactionId = null;
+        DuelSnapshot snapshot = duelSnapshot(starter.getServer());
+        previousRedAlive = snapshot.redAlive();
+        previousBlueAlive = snapshot.blueAlive();
         starter.sendMessage(Text.literal("阵营战斗已开始").formatted(Formatting.GREEN), true);
     }
 
@@ -181,6 +187,8 @@ public final class CombatRuntime {
         dataStore.clearEntityFactions();
         duelStarted = false;
         lastWinnerFactionId = null;
+        previousRedAlive = 0;
+        previousBlueAlive = 0;
         operator.sendMessage(Text.literal("已清除全部阵营标记，数量: " + cleared).formatted(Formatting.GRAY), true);
     }
 
@@ -215,11 +223,6 @@ public final class CombatRuntime {
         for (UUID uuid : stale) {
             dataStore.removeEntityFaction(uuid);
         }
-        if (active.isEmpty()) {
-            duelStarted = false;
-            lastWinnerFactionId = null;
-            return;
-        }
         for (FactionEntity entry : active.values()) {
             applyFactionVisual(entry.entity(), entry.faction());
             LivingEntity enemy = findNearestEnemy(entry.entity(), entry.faction(), active.values());
@@ -240,12 +243,30 @@ public final class CombatRuntime {
         int redAlive = 0;
         int blueAlive = 0;
         for (FactionEntity entry : active.values()) {
+            if (!entry.entity().isAlive()) {
+                continue;
+            }
             if (entry.faction() == Faction.RED) {
                 redAlive++;
             } else if (entry.faction() == Faction.BLUE) {
                 blueAlive++;
             }
         }
+        if (redAlive == 0 && blueAlive == 0) {
+            if (previousRedAlive > 0 && previousBlueAlive > 0 && !DRAW_RESULT_ID.equals(lastWinnerFactionId)) {
+                duelStarted = false;
+                lastWinnerFactionId = DRAW_RESULT_ID;
+                server.getPlayerManager().broadcast(Text.literal("阵营决斗结束，结果：平局").formatted(Formatting.GRAY), false);
+            } else {
+                duelStarted = false;
+                lastWinnerFactionId = null;
+            }
+            previousRedAlive = 0;
+            previousBlueAlive = 0;
+            return;
+        }
+        previousRedAlive = redAlive;
+        previousBlueAlive = blueAlive;
         announceWinner(server, redAlive, blueAlive);
     }
 
@@ -283,10 +304,6 @@ public final class CombatRuntime {
             lastWinnerFactionId = null;
             return;
         }
-        if (redAlive == 0 && blueAlive == 0) {
-            lastWinnerFactionId = null;
-            return;
-        }
         Faction winner = redAlive > 0 ? Faction.RED : Faction.BLUE;
         if (winner.id().equals(lastWinnerFactionId)) {
             return;
@@ -311,6 +328,8 @@ public final class CombatRuntime {
         dataStore.resetAll();
         duelStarted = false;
         lastWinnerFactionId = null;
+        previousRedAlive = 0;
+        previousBlueAlive = 0;
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             CombatNetworking.syncPlayerData(player, new PlayerCombatData());
         }
