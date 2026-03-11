@@ -26,7 +26,9 @@ public record MarkArea(BlockPos min, BlockPos max) {
     }
 
     public static MarkArea fromNbt(NbtCompound nbt) {
-        return new MarkArea(readPos(nbt.getCompound("min")), readPos(nbt.getCompound("max")));
+        NbtCompound min = nbt.getCompound("min").orElseGet(NbtCompound::new);
+        NbtCompound max = nbt.getCompound("max").orElseGet(NbtCompound::new);
+        return new MarkArea(readPos(min), readPos(max));
     }
 
     public static NbtCompound writePos(BlockPos pos) {
@@ -38,6 +40,10 @@ public record MarkArea(BlockPos min, BlockPos max) {
     }
 
     public static BlockPos readPos(NbtCompound nbt) {
-        return new BlockPos(nbt.getInt("x"), nbt.getInt("y"), nbt.getInt("z"));
+        return new BlockPos(
+                nbt.getInt("x").orElse(0),
+                nbt.getInt("y").orElse(0),
+                nbt.getInt("z").orElse(0)
+        );
     }
 }

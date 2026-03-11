@@ -2,6 +2,7 @@ package com.lemondev.minecraftdouququ.module.combat.command;
 
 import com.lemondev.minecraftdouququ.module.combat.runtime.CombatRuntime;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.CommandRegistryAccess;
@@ -45,7 +46,13 @@ public final class CombatCommands {
     }
 
     private static int resetTargets(CommandContext<ServerCommandSource> context) {
-        Collection<ServerPlayerEntity> players = EntityArgumentType.getPlayers(context, "targets");
+        Collection<ServerPlayerEntity> players;
+        try {
+            players = EntityArgumentType.getPlayers(context, "targets");
+        } catch (CommandSyntaxException e) {
+            context.getSource().sendError(Text.literal("目标玩家解析失败"));
+            return 0;
+        }
         for (ServerPlayerEntity player : players) {
             CombatRuntime.get().resetPlayer(player, 0);
         }

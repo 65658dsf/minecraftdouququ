@@ -1,14 +1,11 @@
 package com.lemondev.minecraftdouququ.module.combat.runtime;
 
-import com.lemondev.minecraftdouququ.MinecraftDouququMod;
 import com.lemondev.minecraftdouququ.module.combat.data.CombatDataStore;
 import com.lemondev.minecraftdouququ.module.combat.data.MarkArea;
 import com.lemondev.minecraftdouququ.module.combat.data.PlayerCombatData;
 import com.lemondev.minecraftdouququ.module.combat.faction.Faction;
 import com.lemondev.minecraftdouququ.module.combat.item.CombatItems;
 import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
-import com.lemondev.minecraftdouququ.module.combat.skill.FactionMarkSkill;
-import com.lemondev.minecraftdouququ.module.combat.skill.SkillManager;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -30,8 +27,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
@@ -43,13 +38,11 @@ import java.util.Map;
 import java.util.UUID;
 
 public final class CombatRuntime {
-    private static final Identifier FACTION_MARK_SKILL_ID = Identifier.of(MinecraftDouququMod.MOD_ID, "faction_mark");
     private static final double DUEL_TARGET_RANGE = 20.0D;
     private static final double DUEL_MELEE_RANGE = 2.6D;
     private static final CombatRuntime INSTANCE = new CombatRuntime();
 
     private final CombatDataStore dataStore = new CombatDataStore();
-    private final SkillManager skillManager = new SkillManager(dataStore);
     private String lastWinnerFactionId;
 
     private CombatRuntime() {
@@ -62,7 +55,6 @@ public final class CombatRuntime {
     public void initialize() {
         CombatItems.initialize();
         CombatNetworking.registerServer();
-        skillManager.register(new FactionMarkSkill());
         ServerLifecycleEvents.SERVER_STARTED.register(server -> dataStore.init(server));
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> dataStore.saveIfDirty());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -81,28 +73,20 @@ public final class CombatRuntime {
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onLeftClickEntity(player, hand, entity));
     }
 
-    private TypedActionResult<ItemStack> onUseItem(PlayerEntity player, net.minecraft.world.World world, Hand hand) {
+    private ActionResult onUseItem(PlayerEntity player, net.minecraft.world.World world, Hand hand) {
         if (world.isClient()) {
-            return TypedActionResult.pass(player.getStackInHand(hand));
+            return ActionResult.PASS;
         }
         if (!isFactionBadge(player.getStackInHand(hand))) {
-            return TypedActionResult.pass(player.getStackInHand(hand));
+            return ActionResult.PASS;
         }
         ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
         if (player.isSneaking()) {
             handleShiftMark(serverPlayer);
-            return TypedActionResult.success(player.getStackInHand(hand));
+            return ActionResult.SUCCESS;
         }
-        boolean casted = skillManager.cast(FACTION_MARK_SKILL_ID, serverPlayer.getServer(), serverPlayer);
-        if (!casted) {
-            long remaining = skillManager.remainingFactionSkillCooldown(serverPlayer.getServer(), serverPlayer);
-            if (remaining > 0) {
-                serverPlayer.sendMessage(Text.literal("技能冷却中: " + remaining / 20.0 + "秒").formatted(Formatting.RED), true);
-            } else {
-                serverPlayer.sendMessage(Text.literal("请先使用Shift+右键标记范围").formatted(Formatting.YELLOW), true);
-            }
-        }
-        return TypedActionResult.success(player.getStackInHand(hand));
+        serverPlayer.sendMessage(Text.literal("使用左右键可直接标记阵营，Shift+右键可圈选批量标记").formatted(Formatting.YELLOW), true);
+        return ActionResult.SUCCESS;
     }
 
     private ActionResult onRightClickEntity(PlayerEntity player, Hand hand, Entity entity) {
@@ -250,7 +234,9 @@ public final class CombatRuntime {
             if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % 10 == 0) {
                 float attackDamage = (float) entry.entity().getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
                 float finalDamage = attackDamage > 0 ? attackDamage : 1.0F;
-                enemy.damage(entry.entity().getDamageSources().mobAttack(entry.entity()), finalDamage);
+                if (enemy.getWorld() instanceof ServerWorld enemyWorld) {
+                    enemy.damage(enemyWorld, entry.entity().getDamageSources().mobAttack(entry.entity()), finalDamage);
+                }
             }
         }
         int redAlive = 0;
@@ -322,10 +308,6 @@ public final class CombatRuntime {
 
     public void resetPlayer(ServerPlayerEntity player, int seconds) {
         PlayerCombatData data = new PlayerCombatData();
-        if (seconds > 0) {
-            long now = player.getServer().getOverworld().getTime();
-            data.setFactionSkillCooldownEndTick(now + seconds * 20L);
-        }
         dataStore.put(player.getUuid(), data);
         CombatNetworking.syncPlayerData(player, data);
     }

@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
@@ -99,18 +98,18 @@ public final class CombatDataStore {
         }
         try (InputStream input = Files.newInputStream(savePath)) {
             NbtCompound root = NbtIo.readCompressed(input, NbtSizeTracker.ofUnlimitedBytes());
-            NbtList players = root.getList("players", NbtElement.COMPOUND_TYPE);
+            NbtList players = root.getList("players").orElseGet(NbtList::new);
             for (int i = 0; i < players.size(); i++) {
-                NbtCompound entry = players.getCompound(i);
+                NbtCompound entry = players.getCompound(i).orElseGet(NbtCompound::new);
                 UUID uuid = UUID_CODEC.parse(NbtOps.INSTANCE, entry.get("uuid")).getOrThrow();
-                PlayerCombatData data = PlayerCombatData.fromNbt(entry.getCompound("data"));
+                PlayerCombatData data = PlayerCombatData.fromNbt(entry.getCompound("data").orElseGet(NbtCompound::new));
                 playerData.put(uuid, data);
             }
-            NbtList factions = root.getList("entity_factions", NbtElement.COMPOUND_TYPE);
+            NbtList factions = root.getList("entity_factions").orElseGet(NbtList::new);
             for (int i = 0; i < factions.size(); i++) {
-                NbtCompound entry = factions.getCompound(i);
+                NbtCompound entry = factions.getCompound(i).orElseGet(NbtCompound::new);
                 UUID entityUuid = UUID_CODEC.parse(NbtOps.INSTANCE, entry.get("uuid")).getOrThrow();
-                String faction = entry.getString("faction");
+                String faction = entry.getString("faction").orElse("");
                 entityFactions.put(entityUuid, faction);
             }
         } catch (IOException e) {
@@ -126,7 +125,7 @@ public final class CombatDataStore {
         NbtList players = new NbtList();
         for (Map.Entry<UUID, PlayerCombatData> entry : playerData.entrySet()) {
             NbtCompound playerEntry = new NbtCompound();
-            NbtElement uuidNbt = UUID_CODEC.encodeStart(NbtOps.INSTANCE, entry.getKey()).getOrThrow();
+            var uuidNbt = UUID_CODEC.encodeStart(NbtOps.INSTANCE, entry.getKey()).getOrThrow();
             playerEntry.put("uuid", uuidNbt);
             playerEntry.put("data", entry.getValue().toNbt());
             players.add(playerEntry);
@@ -134,7 +133,7 @@ public final class CombatDataStore {
         NbtList factions = new NbtList();
         for (Map.Entry<UUID, String> entry : entityFactions.entrySet()) {
             NbtCompound factionEntry = new NbtCompound();
-            NbtElement uuidNbt = UUID_CODEC.encodeStart(NbtOps.INSTANCE, entry.getKey()).getOrThrow();
+            var uuidNbt = UUID_CODEC.encodeStart(NbtOps.INSTANCE, entry.getKey()).getOrThrow();
             factionEntry.put("uuid", uuidNbt);
             factionEntry.putString("faction", entry.getValue());
             factions.add(factionEntry);
