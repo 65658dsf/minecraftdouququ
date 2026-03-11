@@ -1,7 +1,6 @@
 package com.lemondev.minecraftdouququ.module.combat.runtime;
 
 import com.lemondev.minecraftdouququ.module.combat.data.CombatDataStore;
-import com.lemondev.minecraftdouququ.module.combat.data.MarkArea;
 import com.lemondev.minecraftdouququ.module.combat.data.PlayerCombatData;
 import com.lemondev.minecraftdouququ.module.combat.faction.Faction;
 import com.lemondev.minecraftdouququ.module.combat.item.CombatItems;
@@ -27,13 +26,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.BlockPos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -44,6 +41,7 @@ public final class CombatRuntime {
 
     private final CombatDataStore dataStore = new CombatDataStore();
     private String lastWinnerFactionId;
+    private boolean duelStarted;
 
     private CombatRuntime() {
     }
@@ -82,10 +80,10 @@ public final class CombatRuntime {
         }
         ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
         if (player.isSneaking()) {
-            handleShiftMark(serverPlayer);
+            clearAllFactions(serverPlayer);
             return ActionResult.SUCCESS;
         }
-        serverPlayer.sendMessage(Text.literal("使用左右键可直接标记阵营，Shift+右键可圈选批量标记").formatted(Formatting.YELLOW), true);
+        serverPlayer.sendMessage(Text.literal("左键标记红方，右键标记蓝方；Shift+左键开始战斗；Shift+右键清除全部阵营").formatted(Formatting.YELLOW), true);
         return ActionResult.SUCCESS;
     }
 
@@ -123,86 +121,84 @@ public final class CombatRuntime {
         if (!isFactionBadge(player.getStackInHand(hand))) {
             return ActionResult.PASS;
         }
-        ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
-        PlayerCombatData data = dataStore.getOrCreate(serverPlayer.getUuid());
-        if (player.isSneaking()) {
-            data.setMarkStart(null);
-            dataStore.markDirty();
-            CombatNetworking.syncPlayerData(serverPlayer, data);
-            serverPlayer.sendMessage(Text.literal("已清除待选起点").formatted(Formatting.GRAY), true);
-            return ActionResult.SUCCESS;
+        if (!player.isSneaking()) {
+            return ActionResult.PASS;
         }
-        data.setMarkedArea(null);
-        data.setMarkStart(null);
-        dataStore.markDirty();
-        CombatNetworking.syncPlayerData(serverPlayer, data);
-        serverPlayer.sendMessage(Text.literal("已清除阵营范围标记").formatted(Formatting.GRAY), true);
+        ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
+        startDuel(serverPlayer);
         return ActionResult.SUCCESS;
     }
 
-    private void handleShiftMark(ServerPlayerEntity player) {
-        HitResult hitResult = player.raycast(64.0D, 1.0F, false);
-        if (!(hitResult instanceof BlockHitResult blockHitResult)) {
-            player.sendMessage(Text.literal("请将准星对准方块后再标记").formatted(Formatting.RED), true);
+    public void startDuel(ServerPlayerEntity starter) {
+        if (dataStore.allEntityFactions().isEmpty()) {
+            starter.sendMessage(Text.literal("当前没有已标记阵营的生物").formatted(Formatting.RED), true);
             return;
         }
-        BlockPos current = blockHitResult.getBlockPos();
-        PlayerCombatData data = dataStore.getOrCreate(player.getUuid());
-        if (data.markStart() == null) {
-            data.setMarkStart(current);
-            dataStore.markDirty();
-            CombatNetworking.syncPlayerData(player, data);
-            player.sendMessage(Text.literal("范围起点: " + formatPos(current)).formatted(Formatting.GREEN), true);
-            return;
-        }
-        MarkArea area = MarkArea.between(data.markStart(), current);
-        data.setMarkedArea(area);
-        data.setMarkStart(null);
-        applyFactionToArea(player, area, Faction.BLUE);
-        dataStore.markDirty();
-        CombatNetworking.syncPlayerData(player, data);
-        player.sendMessage(Text.literal("范围完成: " + formatPos(area.min()) + " -> " + formatPos(area.max())).formatted(Formatting.AQUA), true);
+        duelStarted = true;
+        lastWinnerFactionId = null;
+        starter.sendMessage(Text.literal("阵营战斗已开始").formatted(Formatting.GREEN), true);
     }
 
     private void markEntityFaction(ServerPlayerEntity operator, Entity entity, Faction faction) {
+        if (!(entity instanceof LivingEntity livingEntity)) {
+            operator.sendMessage(Text.literal("仅可为生物设置阵营").formatted(Formatting.RED), true);
+            return;
+        }
         dataStore.setEntityFaction(entity.getUuid(), faction.id());
-        applyFactionVisual(entity, faction);
-        Text message = Text.literal("已标记 " + entity.getName().getString() + " 为" + faction.displayName()).formatted(faction.color());
+        applyFactionVisual(livingEntity, faction);
+        Text message = Text.literal("已标记 " + livingEntity.getType().getName().getString() + " 为" + faction.displayName()).formatted(faction.color());
         operator.sendMessage(message, true);
     }
 
-    private void applyFactionToArea(ServerPlayerEntity operator, MarkArea area, Faction faction) {
-        Box box = new Box(
-                area.min().getX(),
-                area.min().getY(),
-                area.min().getZ(),
-                area.max().getX() + 1,
-                area.max().getY() + 1,
-                area.max().getZ() + 1
-        );
-        List<LivingEntity> entities = operator.getWorld().getEntitiesByClass(LivingEntity.class, box, entity -> entity.isAlive() && entity != operator);
-        for (LivingEntity entity : entities) {
-            dataStore.setEntityFaction(entity.getUuid(), faction.id());
-            applyFactionVisual(entity, faction);
-        }
-        operator.sendMessage(Text.literal("范围内已标记实体: " + entities.size() + "，阵营: " + faction.displayName()).formatted(faction.color()), true);
-    }
-
-    private void applyFactionVisual(Entity entity, Faction faction) {
-        entity.setCustomName(Text.literal(entity.getName().getString()).formatted(faction.color()));
+    private void applyFactionVisual(LivingEntity entity, Faction faction) {
+        float currentHealth = Math.max(0.0F, entity.getHealth());
+        float maxHealth = Math.max(currentHealth, entity.getMaxHealth());
+        String healthText = String.format(Locale.ROOT, "%.1f/%.1f", currentHealth, maxHealth);
+        String display = entity.getType().getName().getString() + " [" + healthText + "]";
+        entity.setCustomName(Text.literal(display).formatted(faction.color()));
         entity.setCustomNameVisible(true);
         if (entity.getWorld() instanceof ServerWorld serverWorld) {
+            double indicatorX = entity.getX();
+            double indicatorY = entity.getY() + entity.getHeight() + 0.28D;
+            double indicatorZ = entity.getZ();
             if (faction == Faction.RED) {
-                serverWorld.spawnParticles(ParticleTypes.FLAME, entity.getX(), entity.getBodyY(0.7D), entity.getZ(), 14, 0.35D, 0.35D, 0.35D, 0.01D);
+                serverWorld.spawnParticles(ParticleTypes.FLAME, indicatorX, indicatorY, indicatorZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
                 return;
             }
-            serverWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, entity.getX(), entity.getBodyY(0.7D), entity.getZ(), 14, 0.35D, 0.35D, 0.35D, 0.01D);
+            serverWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, indicatorX, indicatorY, indicatorZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    private void clearAllFactions(ServerPlayerEntity operator) {
+        int cleared = 0;
+        for (UUID entityUuid : dataStore.allEntityFactions().keySet()) {
+            Entity entity = findEntity(operator.getServer(), entityUuid);
+            if (entity instanceof LivingEntity living) {
+                clearFactionVisual(living);
+                cleared++;
+            }
+        }
+        dataStore.clearEntityFactions();
+        duelStarted = false;
+        lastWinnerFactionId = null;
+        operator.sendMessage(Text.literal("已清除全部阵营标记，数量: " + cleared).formatted(Formatting.GRAY), true);
+    }
+
+    private void clearFactionVisual(LivingEntity entity) {
+        entity.setCustomName(null);
+        entity.setCustomNameVisible(false);
+        if (entity.getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.spawnParticles(ParticleTypes.CLOUD, entity.getX(), entity.getBodyY(0.5D), entity.getZ(), 10, 0.2D, 0.2D, 0.2D, 0.02D);
         }
     }
 
     private void driveFactionDuel(MinecraftServer server) {
+        if (!duelStarted) {
+            return;
+        }
         Map<UUID, String> factionMap = dataStore.allEntityFactions();
         if (factionMap.isEmpty()) {
+            duelStarted = false;
             return;
         }
         Map<UUID, FactionEntity> active = new HashMap<>();
@@ -220,10 +216,12 @@ public final class CombatRuntime {
             dataStore.removeEntityFaction(uuid);
         }
         if (active.isEmpty()) {
+            duelStarted = false;
             lastWinnerFactionId = null;
             return;
         }
         for (FactionEntity entry : active.values()) {
+            applyFactionVisual(entry.entity(), entry.faction());
             LivingEntity enemy = findNearestEnemy(entry.entity(), entry.faction(), active.values());
             if (enemy == null) {
                 continue;
@@ -293,13 +291,10 @@ public final class CombatRuntime {
         if (winner.id().equals(lastWinnerFactionId)) {
             return;
         }
+        duelStarted = false;
         lastWinnerFactionId = winner.id();
         Text message = Text.literal("阵营决斗结束，胜者：" + winner.displayName()).formatted(winner.color());
         server.getPlayerManager().broadcast(message, false);
-    }
-
-    private String formatPos(BlockPos pos) {
-        return pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
     }
 
     private boolean isFactionBadge(ItemStack stack) {
@@ -314,6 +309,7 @@ public final class CombatRuntime {
 
     public void resetAll(MinecraftServer server) {
         dataStore.resetAll();
+        duelStarted = false;
         lastWinnerFactionId = null;
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             CombatNetworking.syncPlayerData(player, new PlayerCombatData());
