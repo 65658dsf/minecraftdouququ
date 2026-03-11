@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "minecraftdouququ",
+  "version": "${version}",
+  "name": "MinecraftDouququ",
+  "description": "Fabric 1.21.6 模组基础工程",
+  "authors": [
+    "LemonDev"
+  ],
+  "contact": {},
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.lemondev.minecraftdouququ.MinecraftDouququMod"
+    ],
+    "client": [
+      "com.lemondev.minecraftdouququ.MinecraftDouququClientMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.21.6",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
