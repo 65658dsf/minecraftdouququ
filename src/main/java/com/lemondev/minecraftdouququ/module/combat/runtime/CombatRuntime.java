@@ -133,13 +133,21 @@ public final class CombatRuntime {
     }
 
     public void startDuel(ServerPlayerEntity starter) {
-        if (dataStore.allEntityFactions().isEmpty()) {
+        DuelSnapshot snapshot = duelSnapshot(starter.getServer());
+        if (snapshot.redAlive() == 0 && snapshot.blueAlive() == 0) {
             starter.sendMessage(Text.literal("当前没有已标记阵营的生物").formatted(Formatting.RED), true);
+            return;
+        }
+        if (snapshot.redAlive() == 0 || snapshot.blueAlive() == 0) {
+            starter.sendMessage(Text.literal("必须先同时存在红方与蓝方生物，才能开始战斗").formatted(Formatting.RED), true);
+            duelStarted = false;
+            lastWinnerFactionId = null;
+            previousRedAlive = 0;
+            previousBlueAlive = 0;
             return;
         }
         duelStarted = true;
         lastWinnerFactionId = null;
-        DuelSnapshot snapshot = duelSnapshot(starter.getServer());
         previousRedAlive = snapshot.redAlive();
         previousBlueAlive = snapshot.blueAlive();
         starter.sendMessage(Text.literal("阵营战斗已开始").formatted(Formatting.GREEN), true);

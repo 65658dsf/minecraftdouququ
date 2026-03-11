@@ -38,7 +38,8 @@ public final class CombatNetworking {
                 return;
             }
             while (client.options.attackKey.wasPressed()) {
-                if (client.crosshairTarget != null && client.crosshairTarget.getType() == HitResult.Type.MISS) {
+                HitResult.Type targetType = client.crosshairTarget == null ? HitResult.Type.MISS : client.crosshairTarget.getType();
+                if (targetType == HitResult.Type.MISS) {
                     ClientPlayNetworking.send(StartDuelPayload.INSTANCE);
                 }
             }
