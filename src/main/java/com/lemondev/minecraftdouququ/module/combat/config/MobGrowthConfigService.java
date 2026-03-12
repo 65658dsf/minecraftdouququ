@@ -203,7 +203,7 @@ public final class MobGrowthConfigService {
 
     private MobGrowthProfile parseProfile(JsonObject rootObj) {
         String idText = getString(rootObj, "id", "");
-        Identifier mobId = Identifier.tryParse(idText);
+        Identifier mobId = normalizeMobId(idText);
         if (mobId == null) {
             return null;
         }
@@ -241,6 +241,28 @@ public final class MobGrowthConfigService {
             }
         }
         return new MobGrowthProfile(mobId, baseStats, new StarProgression(maxStar, killRequired, growth, starValues));
+    }
+
+    private Identifier normalizeMobId(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        Identifier parsed = Identifier.tryParse(raw);
+        if (parsed == null) {
+            return null;
+        }
+        String namespace = parsed.getNamespace();
+        String path = parsed.getPath();
+        if ("mob".equals(namespace)) {
+            return Identifier.of("minecraft", path);
+        }
+        if ("minecraft".equals(namespace) && path.startsWith("mob_") && path.length() > 4) {
+            return Identifier.of("minecraft", path.substring(4));
+        }
+        if ("mob".equals(path) || "mob_".equals(path)) {
+            return null;
+        }
+        return parsed;
     }
 
     private static String getString(JsonObject obj, String key, String fallback) {

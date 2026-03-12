@@ -28,6 +28,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -257,6 +258,7 @@ public final class CombatRuntime {
             if (entry.entity() instanceof MobEntity mobEntity) {
                 mobEntity.setTarget(enemy);
             }
+            pursueEnemy(entry.entity(), enemy);
             if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % 10 == 0) {
                 float attackDamage = (float) entry.entity().getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
                 float finalDamage = attackDamage > 0 ? attackDamage : 1.0F;
@@ -316,6 +318,26 @@ public final class CombatRuntime {
             }
         }
         return nearest;
+    }
+
+    private void pursueEnemy(LivingEntity source, LivingEntity enemy) {
+        if (source.getWorld() != enemy.getWorld()) {
+            return;
+        }
+        double distanceSquared = source.squaredDistanceTo(enemy);
+        if (distanceSquared <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE) {
+            return;
+        }
+        if (source instanceof MobEntity mobEntity) {
+            double moveSpeed = source.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+            double navigationSpeed = moveSpeed > 0.0D ? Math.max(0.8D, Math.min(1.8D, moveSpeed * 2.2D)) : 1.0D;
+            mobEntity.getNavigation().startMovingTo(enemy, navigationSpeed);
+            return;
+        }
+        Vec3d offset = enemy.getPos().subtract(source.getPos());
+        Vec3d direction = offset.lengthSquared() > 1.0E-6D ? offset.normalize() : Vec3d.ZERO;
+        source.setVelocity(source.getVelocity().multiply(0.6D).add(direction.multiply(0.12D)));
+        source.velocityModified = true;
     }
 
     private Entity findEntity(MinecraftServer server, UUID uuid) {
