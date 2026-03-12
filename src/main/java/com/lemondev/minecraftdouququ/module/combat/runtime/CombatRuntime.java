@@ -19,6 +19,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -264,6 +266,10 @@ public final class CombatRuntime {
             if (enemy == null) {
                 continue;
             }
+            if (isFeared(entry.entity())) {
+                fleeFromEnemy(entry.entity(), enemy);
+                continue;
+            }
             if (entry.entity() instanceof MobEntity mobEntity) {
                 mobEntity.setTarget(enemy);
             }
@@ -386,6 +392,31 @@ public final class CombatRuntime {
         Vec3d offset = new Vec3d(enemy.getX() - source.getX(), enemy.getY() - source.getY(), enemy.getZ() - source.getZ());
         Vec3d direction = offset.lengthSquared() > 1.0E-6D ? offset.normalize() : Vec3d.ZERO;
         source.setVelocity(source.getVelocity().multiply(0.6D).add(direction.multiply(0.12D)));
+    }
+
+    private boolean isFeared(LivingEntity entity) {
+        StatusEffectInstance slowness = entity.getStatusEffect(StatusEffects.SLOWNESS);
+        StatusEffectInstance weakness = entity.getStatusEffect(StatusEffects.WEAKNESS);
+        return slowness != null && slowness.getAmplifier() >= 10
+                && weakness != null && weakness.getAmplifier() >= 2;
+    }
+
+    private void fleeFromEnemy(LivingEntity source, LivingEntity enemy) {
+        if (source.getEntityWorld() != enemy.getEntityWorld()) {
+            return;
+        }
+        Vec3d away = new Vec3d(source.getX() - enemy.getX(), 0.0D, source.getZ() - enemy.getZ());
+        Vec3d direction = away.lengthSquared() > 1.0E-6D ? away.normalize() : Vec3d.ZERO;
+        if (source instanceof MobEntity mobEntity) {
+            double moveSpeed = safeAttribute(source, EntityAttributes.MOVEMENT_SPEED, 0.25D);
+            double fleeDistance = Math.max(6.0D, moveSpeed * 16.0D);
+            double tx = source.getX() + direction.x * fleeDistance;
+            double tz = source.getZ() + direction.z * fleeDistance;
+            mobEntity.getNavigation().startMovingTo(tx, source.getY(), tz, 1.25D);
+            mobEntity.setTarget(null);
+            return;
+        }
+        source.setVelocity(source.getVelocity().multiply(0.4D).add(direction.multiply(0.22D)));
     }
 
     private double safeAttribute(LivingEntity entity, RegistryEntry<EntityAttribute> attribute, double fallback) {

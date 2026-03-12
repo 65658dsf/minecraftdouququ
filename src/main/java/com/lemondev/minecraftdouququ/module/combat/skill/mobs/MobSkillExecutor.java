@@ -33,13 +33,21 @@ public final class MobSkillExecutor {
     private static final Pattern PERCENT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)%");
     private static final Pattern SECOND_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)秒");
     private static final Pattern NUMBER_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)");
+    private static final Identifier PIG_ID = Identifier.of("minecraft", "pig");
+    private static final Identifier SHEEP_ID = Identifier.of("minecraft", "sheep");
+    private static final Identifier COW_ID = Identifier.of("minecraft", "cow");
     private final SkillCommonFunctions commonFunctions = new SkillCommonFunctions();
+    private final pig pigSkill = new pig(commonFunctions);
+    private final sheep sheepSkill = new sheep(commonFunctions);
+    private final cow cowSkill = new cow(commonFunctions);
+    private final Map<Identifier, mob_skill_unit> mobUnits = new HashMap<>();
     private final Map<Identifier, List<SkillDefinition>> mobSkills = new HashMap<>();
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Integer> lifeShieldCounter = new HashMap<>();
 
     public void initialize() {
         mobSkills.clear();
+        initializeUnits();
         Optional<Path> root = FabricLoader.getInstance()
                 .getModContainer(MinecraftDouququMod.MOD_ID)
                 .flatMap(container -> container.findPath("assets/" + MinecraftDouququMod.MOD_ID + "/data/mobs"));
@@ -75,6 +83,23 @@ public final class MobSkillExecutor {
     }
 
     public boolean tickActiveSkills(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, LivingEntity enemy, long currentTick) {
+        Identifier casterId = Registries.ENTITY_TYPE.getId(caster.getType());
+        if (PIG_ID.equals(casterId)) {
+            return pigSkill.tryActive(server, caster, enemy, currentTick);
+        }
+        if (SHEEP_ID.equals(casterId)) {
+            return sheepSkill.tryActive(server, caster, allies, currentTick);
+        }
+        if (COW_ID.equals(casterId)) {
+            cowSkill.tickPassive(caster);
+            return cowSkill.tryActive(server, caster, allies, currentTick);
+        }
+        mob_skill_unit unit = mobUnits.get(casterId);
+        if (unit != null) {
+            List<LivingEntity> enemies = enemy == null ? List.of() : List.of(enemy);
+            unit.tickPassive(caster, currentTick);
+            return unit.tryActive(server, caster, allies, enemies, currentTick);
+        }
         List<SkillDefinition> definitions = getSkills(caster);
         boolean casted = false;
         for (SkillDefinition definition : definitions) {
@@ -96,6 +121,22 @@ public final class MobSkillExecutor {
     }
 
     public boolean beforePhysicalDamage(MinecraftServer server, LivingEntity target, LivingEntity attacker, float incomingDamage, List<LivingEntity> allies, long currentTick) {
+        Identifier targetId = Registries.ENTITY_TYPE.getId(target.getType());
+        if (PIG_ID.equals(targetId)) {
+            return pigSkill.handleIncomingDamage(server, target, attacker, incomingDamage);
+        }
+        if (SHEEP_ID.equals(targetId)) {
+            sheepSkill.onHitByMelee(server, target, attacker);
+            return false;
+        }
+        if (COW_ID.equals(targetId)) {
+            cowSkill.tickPassive(target);
+            return false;
+        }
+        mob_skill_unit unit = mobUnits.get(targetId);
+        if (unit != null) {
+            return unit.beforePhysicalDamage(server, target, attacker, incomingDamage, allies, currentTick);
+        }
         List<SkillDefinition> definitions = getSkills(target);
         for (SkillDefinition definition : definitions) {
             if (!"被动".equals(definition.type())) {
@@ -136,6 +177,20 @@ public final class MobSkillExecutor {
     }
 
     public boolean onStarUp(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, List<LivingEntity> enemies, long currentTick) {
+        Identifier casterId = Registries.ENTITY_TYPE.getId(caster.getType());
+        if (PIG_ID.equals(casterId)) {
+            return pigSkill.onStarUp(server, caster, currentTick);
+        }
+        if (SHEEP_ID.equals(casterId)) {
+            return sheepSkill.onStarUp(server, caster, allies);
+        }
+        if (COW_ID.equals(casterId)) {
+            return cowSkill.onStarUp(server, caster, allies, currentTick);
+        }
+        mob_skill_unit unit = mobUnits.get(casterId);
+        if (unit != null) {
+            return unit.onStarUp(server, caster, allies, enemies, currentTick);
+        }
         List<SkillDefinition> definitions = getSkills(caster);
         boolean casted = false;
         for (SkillDefinition definition : definitions) {
@@ -157,6 +212,12 @@ public final class MobSkillExecutor {
             if (!ally.isAlive() || ally == allyCaster) {
                 continue;
             }
+            Identifier allyId = Registries.ENTITY_TYPE.getId(ally.getType());
+            mob_skill_unit unit = mobUnits.get(allyId);
+            if (unit != null) {
+                unit.onAllySkillCast(server, allyCaster, allyTarget, allies, currentTick);
+                continue;
+            }
             List<SkillDefinition> definitions = getSkills(ally);
             for (SkillDefinition definition : definitions) {
                 if (!definition.trigger().contains("友军释放技能时")) {
@@ -166,6 +227,39 @@ public final class MobSkillExecutor {
                 broadcast(server, ally, definition.name(), Formatting.BLUE);
             }
         }
+    }
+
+    private void initializeUnits() {
+        mobUnits.clear();
+        mobUnits.put(Identifier.of("minecraft", "mooshroom"), new mooshroom(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "rabbit"), new rabbit(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "cat"), new cat(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "ocelot"), new ocelot(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "fox"), new fox(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "bat"), new bat(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "parrot"), new parrot(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "horse"), new horse(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "donkey"), new donkey(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "mule"), new mule(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "zombie_horse"), new zombie_horse(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "skeleton_horse"), new skeleton_horse(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "camel"), new camel(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "salmon"), new salmon(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "tropical_fish"), new tropical_fish(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "cod"), new cod(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "squid"), new squid(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "glow_squid"), new glow_squid(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "axolotl"), new axolotl(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "frog"), new frog(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "tadpole"), new tadpole(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "turtle"), new turtle(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "allay"), new allay(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "sniffer"), new sniffer(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "strider"), new strider(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "armadillo"), new armadillo(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "happy_ghast"), new happy_ghast(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "villager"), new villager(commonFunctions));
+        mobUnits.put(Identifier.of("minecraft", "wandering_trader"), new wandering_trader(commonFunctions));
     }
 
     private void applyEffectOnEnemies(String effectText, List<LivingEntity> enemies) {
@@ -183,98 +277,7 @@ public final class MobSkillExecutor {
     }
 
     private boolean applyEffectByText(LivingEntity caster, List<LivingEntity> allies, LivingEntity enemy, String effectText, long currentTick) {
-        boolean applied = false;
-        int seconds = extractSeconds(effectText, 4);
-        double percent = extractPercent(effectText, 20.0D) / 100.0D;
-
-        if (effectText.contains("每秒恢复")) {
-            double healValue = extractNumber(effectText, 3.0D);
-            if (effectText.contains("%")) {
-                for (LivingEntity ally : allies) {
-                    double heal = ally.getMaxHealth() * (extractPercent(effectText, 5.0D) / 100.0D);
-                    commonFunctions.applyHealPerSecond(ally, heal, seconds, currentTick);
-                    applied = true;
-                }
-            } else {
-                for (LivingEntity ally : allies) {
-                    commonFunctions.applyHealPerSecond(ally, healValue, seconds, currentTick);
-                    applied = true;
-                }
-            }
-        }
-        if (effectText.contains("恢复")) {
-            double healPercent = extractPercent(effectText, 15.0D);
-            if (healPercent > 0.0D) {
-                LivingEntity target = findLowestHealth(allies, caster);
-                float heal = (float) (target.getMaxHealth() * (healPercent / 100.0D));
-                target.heal(heal);
-                applied = true;
-            }
-        }
-        if (effectText.contains("攻击力提升") || effectText.contains("伤害提升")) {
-            for (LivingEntity ally : allies) {
-                commonFunctions.applyAttackBuffPercent(ally, percent, seconds, currentTick);
-                applied = true;
-            }
-        }
-        if (effectText.contains("攻速提升") || effectText.contains("攻击速度提升")) {
-            for (LivingEntity ally : allies) {
-                commonFunctions.applyAttackSpeedBuffPercent(ally, percent, seconds);
-                applied = true;
-            }
-        }
-        if (effectText.contains("移动速度提升") || effectText.contains("加速")) {
-            int amplifier = Math.max(0, (int) Math.round(extractPercent(effectText, 20.0D) / 20.0D) - 1);
-            for (LivingEntity ally : allies) {
-                ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, seconds * 20, amplifier));
-                applied = true;
-            }
-        }
-        if (effectText.contains("防御力提升") || effectText.contains("减伤")) {
-            int amplifier = Math.max(0, (int) Math.round(extractPercent(effectText, 20.0D) / 20.0D) - 1);
-            for (LivingEntity ally : allies) {
-                ally.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, seconds * 20, amplifier));
-                applied = true;
-            }
-        }
-        if (effectText.contains("护盾") || effectText.contains("生命上限")) {
-            for (LivingEntity ally : allies) {
-                commonFunctions.applyTemporaryMaxHealthPercent(ally, percent > 0.0D ? percent : 0.2D, seconds, currentTick);
-                applied = true;
-            }
-        }
-        if (effectText.contains("清除") && effectText.contains("负面状态")) {
-            for (LivingEntity ally : allies) {
-                ally.clearStatusEffects();
-                applied = true;
-            }
-        }
-        if (enemy != null && (effectText.contains("造成伤害") || effectText.contains("冲撞") || effectText.contains("雷击") || effectText.contains("啮咬"))) {
-            float base = (float) Math.max(1.0D, caster.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE));
-            float factor = (float) (extractPercent(effectText, 100.0D) / 100.0D);
-            float damage = factor > 0.0F ? base * factor : base;
-            if (damage < 1.0F) {
-                damage = 1.0F;
-            }
-            if (enemy.getEntityWorld() instanceof net.minecraft.server.world.ServerWorld enemyWorld) {
-                enemy.damage(enemyWorld, caster.getDamageSources().mobAttack(caster), damage);
-                applied = true;
-            }
-        }
-        if (enemy != null && effectText.contains("减速")) {
-            enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, seconds * 20, 1));
-            applied = true;
-        }
-        if (enemy != null && (effectText.contains("眩晕") || effectText.contains("恐惧") || effectText.contains("无法攻击"))) {
-            enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, seconds * 20, 10));
-            enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, seconds * 20, 2));
-            applied = true;
-        }
-        if (enemy != null && effectText.contains("中毒")) {
-            enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, seconds * 20, 0));
-            applied = true;
-        }
-        return applied;
+        return mob_skill_utils.applyEffectText(commonFunctions, caster, allies, enemy, effectText, currentTick);
     }
 
     private void broadcast(MinecraftServer server, LivingEntity caster, String skillName, Formatting color) {
@@ -285,22 +288,6 @@ public final class MobSkillExecutor {
     private List<SkillDefinition> getSkills(LivingEntity entity) {
         Identifier id = Registries.ENTITY_TYPE.getId(entity.getType());
         return mobSkills.getOrDefault(id, List.of());
-    }
-
-    private LivingEntity findLowestHealth(List<LivingEntity> allies, LivingEntity fallback) {
-        LivingEntity best = fallback;
-        double bestRatio = 2.0D;
-        for (LivingEntity ally : allies) {
-            if (!ally.isAlive()) {
-                continue;
-            }
-            double ratio = ally.getHealth() / Math.max(1.0D, ally.getMaxHealth());
-            if (ratio < bestRatio) {
-                bestRatio = ratio;
-                best = ally;
-            }
-        }
-        return best;
     }
 
     private LivingEntity findEnemy(LivingEntity caster, List<LivingEntity> enemies) {
