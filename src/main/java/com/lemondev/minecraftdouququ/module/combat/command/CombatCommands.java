@@ -32,7 +32,12 @@ public final class CombatCommands {
                                 .executes(CombatCommands::resetAll)))
                 .then(CommandManager.literal("duel")
                         .then(CommandManager.literal("status")
-                                .executes(CombatCommands::duelStatus))));
+                                .executes(CombatCommands::duelStatus))
+                        .then(CommandManager.literal("power")
+                                .executes(CombatCommands::duelPower)))
+                .then(CommandManager.literal("config")
+                        .then(CommandManager.literal("reload")
+                                .executes(CombatCommands::reloadConfig))));
     }
 
     private static int resetSelf(CommandContext<ServerCommandSource> context) {
@@ -67,11 +72,35 @@ public final class CombatCommands {
     }
 
     private static int duelStatus(CommandContext<ServerCommandSource> context) {
-        CombatRuntime.DuelSnapshot snapshot = CombatRuntime.get().duelSnapshot(context.getSource().getServer());
+        var server = context.getSource().getServer();
+        CombatRuntime.DuelSnapshot snapshot = CombatRuntime.get().duelSnapshot(server);
+        CombatRuntime.DuelPowerSnapshot power = CombatRuntime.get().duelPowerSnapshot(server);
         context.getSource().sendFeedback(() -> Text.literal(
                 "当前决斗状态 - 红方存活: " + snapshot.redAlive()
                         + "，蓝方存活: " + snapshot.blueAlive()
-                        + "，当前胜者: " + snapshot.winner()), false);
+                        + "，当前胜者: " + snapshot.winner()
+                        + "，红方战力: " + String.format("%.0f", power.redPower())
+                        + "，蓝方战力: " + String.format("%.0f", power.bluePower())
+                        + "，战力差: " + String.format("%.1f%%", power.diffPercent())), false);
+        return 1;
+    }
+
+    private static int duelPower(CommandContext<ServerCommandSource> context) {
+        CombatRuntime.DuelPowerSnapshot power = CombatRuntime.get().duelPowerSnapshot(context.getSource().getServer());
+        context.getSource().sendFeedback(() -> Text.literal(
+                "战力评估 - 红方: " + String.format("%.0f", power.redPower())
+                        + "，蓝方: " + String.format("%.0f", power.bluePower())
+                        + "，领先阵营: " + power.leader()
+                        + "，差值: " + String.format("%.1f%%", power.diffPercent())), false);
+        return 1;
+    }
+
+    private static int reloadConfig(CommandContext<ServerCommandSource> context) {
+        var report = CombatRuntime.get().reloadGrowthConfig(context.getSource().getServer());
+        context.getSource().sendFeedback(() -> Text.literal(
+                "已热重载成长配置 - 生物配置: " + report.loadedProfiles()
+                        + "，管理员覆盖: " + report.adminOverrides()
+                        + "，管理员配置启用: " + (report.adminConfigEnabled() ? "是" : "否")), true);
         return 1;
     }
 }

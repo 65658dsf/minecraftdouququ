@@ -1,6 +1,8 @@
 package com.lemondev.minecraftdouququ.module.combat.runtime;
 
+import com.lemondev.minecraftdouququ.module.combat.config.MobGrowthConfigService;
 import com.lemondev.minecraftdouququ.module.combat.data.CombatDataStore;
+import com.lemondev.minecraftdouququ.module.combat.data.MobCombatState;
 import com.lemondev.minecraftdouququ.module.combat.data.PlayerCombatData;
 import com.lemondev.minecraftdouququ.module.combat.faction.Faction;
 import com.lemondev.minecraftdouququ.module.combat.item.CombatItems;
@@ -40,6 +42,7 @@ public final class CombatRuntime {
     private static final CombatRuntime INSTANCE = new CombatRuntime();
 
     private final CombatDataStore dataStore = new CombatDataStore();
+    private final MobGrowthConfigService growthConfigService = MobGrowthConfigService.get();
     private String lastWinnerFactionId;
     private boolean duelStarted;
     private int previousRedAlive;
@@ -55,7 +58,11 @@ public final class CombatRuntime {
     public void initialize() {
         CombatItems.initialize();
         CombatNetworking.registerServer();
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> dataStore.init(server));
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            dataStore.init(server);
+            growthConfigService.initialize();
+            refreshFactionEntities(server);
+        });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> dataStore.saveIfDirty());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             driveFactionDuel(server);
@@ -158,6 +165,10 @@ public final class CombatRuntime {
             return;
         }
         dataStore.setEntityFaction(entity.getUuid(), faction.id());
+        MobCombatState state = dataStore.getOrCreateEntityState(entity.getUuid());
+        state.setStar(growthConfigService.clampStar(livingEntity, state.star()));
+        growthConfigService.applyGrowthStats(livingEntity, state.star());
+        dataStore.markDirty();
         applyFactionVisual(livingEntity, faction);
         Text message = Text.literal("已标记 " + livingEntity.getType().getName().getString() + " 为" + faction.displayName()).formatted(faction.color());
         operator.sendMessage(message, true);
@@ -167,7 +178,14 @@ public final class CombatRuntime {
         float currentHealth = Math.max(0.0F, entity.getHealth());
         float maxHealth = Math.max(currentHealth, entity.getMaxHealth());
         String healthText = String.format(Locale.ROOT, "%.1f/%.1f", currentHealth, maxHealth);
-        String display = entity.getType().getName().getString() + " [" + healthText + "]";
+        int star = dataStore.getEntityState(entity.getUuid()).map(MobCombatState::star).orElse(1);
+        int killCount = dataStore.getEntityState(entity.getUuid()).map(MobCombatState::starKillCount).orElse(0);
+        double power = growthConfigService.computeCombatPower(entity, star);
+        String display = entity.getType().getName().getString()
+                + " [" + healthText + "]"
+                + " ★" + star
+                + " K" + killCount
+                + " P" + String.format(Locale.ROOT, "%.0f", power);
         entity.setCustomName(Text.literal(display).formatted(faction.color()));
         entity.setCustomNameVisible(true);
         if (entity.getWorld() instanceof ServerWorld serverWorld) {
@@ -243,7 +261,11 @@ public final class CombatRuntime {
                 float attackDamage = (float) entry.entity().getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
                 float finalDamage = attackDamage > 0 ? attackDamage : 1.0F;
                 if (enemy.getWorld() instanceof ServerWorld enemyWorld) {
+                    boolean wasAlive = enemy.isAlive();
                     enemy.damage(enemyWorld, entry.entity().getDamageSources().mobAttack(entry.entity()), finalDamage);
+                    if (wasAlive && !enemy.isAlive()) {
+                        onEntityKill(server, entry.entity(), enemy);
+                    }
                 }
             }
         }
@@ -321,6 +343,47 @@ public final class CombatRuntime {
         server.getPlayerManager().broadcast(message, false);
     }
 
+    private void onEntityKill(MinecraftServer server, LivingEntity killer, LivingEntity victim) {
+        dataStore.removeEntityFaction(victim.getUuid());
+        MobCombatState killerState = dataStore.getOrCreateEntityState(killer.getUuid());
+        killerState.addKill();
+        int before = killerState.star();
+        int maxStar = growthConfigService.clampStar(killer, Integer.MAX_VALUE);
+        int needKills = growthConfigService.killRequiredPerStar(killer);
+        while (killerState.star() < maxStar && killerState.starKillCount() >= needKills) {
+            killerState.setStar(killerState.star() + 1);
+            killerState.resetKills();
+        }
+        killerState.setStar(growthConfigService.clampStar(killer, killerState.star()));
+        growthConfigService.applyGrowthStats(killer, killerState.star());
+        dataStore.markDirty();
+        dataStore.getEntityFaction(killer.getUuid()).ifPresent(factionId -> applyFactionVisual(killer, Faction.fromId(factionId)));
+        if (killerState.star() > before) {
+            Text text = Text.literal(killer.getType().getName().getString() + " 升至 ★" + killerState.star()).formatted(Formatting.GOLD);
+            server.getPlayerManager().broadcast(text, false);
+        }
+    }
+
+    private void refreshFactionEntities(MinecraftServer server) {
+        for (Map.Entry<UUID, String> entry : dataStore.allEntityFactions().entrySet()) {
+            Entity entity = findEntity(server, entry.getKey());
+            if (!(entity instanceof LivingEntity living)) {
+                continue;
+            }
+            MobCombatState state = dataStore.getOrCreateEntityState(entry.getKey());
+            state.setStar(growthConfigService.clampStar(living, state.star()));
+            growthConfigService.applyGrowthStats(living, state.star());
+            applyFactionVisual(living, Faction.fromId(entry.getValue()));
+        }
+        dataStore.markDirty();
+    }
+
+    public MobGrowthConfigService.LoadReport reloadGrowthConfig(MinecraftServer server) {
+        MobGrowthConfigService.LoadReport report = growthConfigService.reload();
+        refreshFactionEntities(server);
+        return report;
+    }
+
     private boolean isFactionBadge(ItemStack stack) {
         return stack.isOf(CombatItems.FACTION_BADGE);
     }
@@ -366,7 +429,38 @@ public final class CombatRuntime {
         return new DuelSnapshot(redAlive, blueAlive, winner);
     }
 
+    public DuelPowerSnapshot duelPowerSnapshot(MinecraftServer server) {
+        double redPower = 0.0D;
+        double bluePower = 0.0D;
+        for (Map.Entry<UUID, String> entry : dataStore.allEntityFactions().entrySet()) {
+            Entity entity = findEntity(server, entry.getKey());
+            if (!(entity instanceof LivingEntity living) || !living.isAlive()) {
+                continue;
+            }
+            int star = dataStore.getEntityState(entry.getKey()).map(MobCombatState::star).orElse(1);
+            double power = growthConfigService.computeCombatPower(living, star);
+            Faction faction = Faction.fromId(entry.getValue());
+            if (faction == Faction.RED) {
+                redPower += power;
+            } else if (faction == Faction.BLUE) {
+                bluePower += power;
+            }
+        }
+        double total = redPower + bluePower;
+        double diffPercent = total > 0.0D ? Math.abs(redPower - bluePower) * 100.0D / total : 0.0D;
+        String leader = "均势";
+        if (redPower > bluePower) {
+            leader = Faction.RED.displayName();
+        } else if (bluePower > redPower) {
+            leader = Faction.BLUE.displayName();
+        }
+        return new DuelPowerSnapshot(redPower, bluePower, diffPercent, leader);
+    }
+
     public record DuelSnapshot(int redAlive, int blueAlive, String winner) {
+    }
+
+    public record DuelPowerSnapshot(double redPower, double bluePower, double diffPercent, String leader) {
     }
 
     private record FactionEntity(LivingEntity entity, Faction faction) {

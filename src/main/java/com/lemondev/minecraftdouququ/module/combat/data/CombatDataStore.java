@@ -22,6 +22,7 @@ public final class CombatDataStore {
     private static final Codec<UUID> UUID_CODEC = Codec.STRING.xmap(UUID::fromString, UUID::toString);
     private final Map<UUID, PlayerCombatData> playerData = new HashMap<>();
     private final Map<UUID, String> entityFactions = new HashMap<>();
+    private final Map<UUID, MobCombatState> entityStates = new HashMap<>();
     private boolean dirty;
     private Path savePath;
 
@@ -48,6 +49,17 @@ public final class CombatDataStore {
         dirty = true;
     }
 
+    public MobCombatState getOrCreateEntityState(UUID entityUuid) {
+        return entityStates.computeIfAbsent(entityUuid, uuid -> {
+            dirty = true;
+            return new MobCombatState();
+        });
+    }
+
+    public Optional<MobCombatState> getEntityState(UUID entityUuid) {
+        return Optional.ofNullable(entityStates.get(entityUuid));
+    }
+
     public Optional<String> getEntityFaction(UUID entityUuid) {
         return Optional.ofNullable(entityFactions.get(entityUuid));
     }
@@ -57,13 +69,18 @@ public final class CombatDataStore {
     }
 
     public void removeEntityFaction(UUID entityUuid) {
-        if (entityFactions.remove(entityUuid) != null) {
+        boolean removed = entityFactions.remove(entityUuid) != null;
+        if (entityStates.remove(entityUuid) != null) {
+            removed = true;
+        }
+        if (removed) {
             dirty = true;
         }
     }
 
     public void clearEntityFactions() {
         entityFactions.clear();
+        entityStates.clear();
         dirty = true;
     }
 
@@ -87,12 +104,14 @@ public final class CombatDataStore {
     public void resetAll() {
         playerData.clear();
         entityFactions.clear();
+        entityStates.clear();
         dirty = true;
     }
 
     private void load() {
         playerData.clear();
         entityFactions.clear();
+        entityStates.clear();
         if (savePath == null || !Files.exists(savePath)) {
             return;
         }
@@ -111,6 +130,13 @@ public final class CombatDataStore {
                 UUID entityUuid = UUID_CODEC.parse(NbtOps.INSTANCE, entry.get("uuid")).getOrThrow();
                 String faction = entry.getString("faction").orElse("");
                 entityFactions.put(entityUuid, faction);
+            }
+            NbtList states = root.getList("entity_states").orElseGet(NbtList::new);
+            for (int i = 0; i < states.size(); i++) {
+                NbtCompound entry = states.getCompound(i).orElseGet(NbtCompound::new);
+                UUID entityUuid = UUID_CODEC.parse(NbtOps.INSTANCE, entry.get("uuid")).getOrThrow();
+                MobCombatState state = MobCombatState.fromNbt(entry.getCompound("state").orElseGet(NbtCompound::new));
+                entityStates.put(entityUuid, state);
             }
         } catch (IOException e) {
             throw new IllegalStateException("读取战斗数据失败", e);
@@ -138,8 +164,17 @@ public final class CombatDataStore {
             factionEntry.putString("faction", entry.getValue());
             factions.add(factionEntry);
         }
+        NbtList states = new NbtList();
+        for (Map.Entry<UUID, MobCombatState> entry : entityStates.entrySet()) {
+            NbtCompound stateEntry = new NbtCompound();
+            var uuidNbt = UUID_CODEC.encodeStart(NbtOps.INSTANCE, entry.getKey()).getOrThrow();
+            stateEntry.put("uuid", uuidNbt);
+            stateEntry.put("state", entry.getValue().toNbt());
+            states.add(stateEntry);
+        }
         root.put("players", players);
         root.put("entity_factions", factions);
+        root.put("entity_states", states);
         try {
             Files.createDirectories(savePath.getParent());
             try (OutputStream output = Files.newOutputStream(savePath)) {
