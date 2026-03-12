@@ -1,73 +1,66 @@
 {
-    "id": "mob_003",
-    "name": "绵羊",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
+  "id": "mob_sheep",
+  "name": "绵羊",
+  "category": "辅助",
+  "baseStats": {
+    "health": 30,
+    "attack": 3.0,
+    "defense": 8,
+    "moveSpeed": 0.19
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.2,
+      "attackPerStar": 0.1,
+      "skillPowerPerStar": 0.1
+    },
+    "starValues": [
+      {
+        "star": 1,
+        "health": 30.0,
         "attack": 3.0,
-        "moveSpeed": 0.22
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 36.0,
+        "attack": 3.3,
+        "skillPowerMultiplier": 1.1
+      },
+      {
+        "star": 3,
+        "health": 42.0,
+        "attack": 3.6,
+        "skillPowerMultiplier": 1.2
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "wool_guard",
+      "name": "绒毛护体",
+      "cooldown": 7,
+      "type": "被动",
+      "triggerCondition": "受到暴击时",
+      "description": "厚绒分散冲击，短暂降低所受伤害。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "绵密羊毛能缓冲外力，是天然防具。",
+      "effect": "2秒内减伤22%"
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
-    },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "绵羊快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "绵羊在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "绵羊短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "绵羊会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "绵羊完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "绵羊会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "绵羊在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "horn_bump",
+      "name": "软角顶撞",
+      "cooldown": 8,
+      "type": "主动",
+      "triggerCondition": "近战接触后",
+      "description": "向前猛顶敌人，打断其进攻节奏。",
+      "damageFormula": "基础攻击*1.1+1",
+      "skillBackground": "群居争位中练就了稳定的冲撞技巧。",
+      "effect": "造成小击退并减速1秒"
+    }
+  ],
+  "story": "绵羊是偏防守的拖线单位，依赖减伤与控场稳住前排。"
 }

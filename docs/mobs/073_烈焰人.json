@@ -1,73 +1,66 @@
 {
-    "id": "mob_073",
-    "name": "烈焰人",
-    "category": "敌对",
-    "baseStats": {
-        "health": 34,
-        "attack": 7.0,
-        "moveSpeed": 0.27
+  "id": "mob_blaze",
+  "name": "烈焰人",
+  "category": "敌对",
+  "baseStats": {
+    "health": 36,
+    "attack": 10.0,
+    "defense": 7,
+    "moveSpeed": 0.26
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.17,
+      "attackPerStar": 0.14,
+      "skillPowerPerStar": 0.14
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 34.0,
-                "attack": 7.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 40.1,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 46.2,
-                "attack": 9.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 36.0,
+        "attack": 10.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 42.1,
+        "attack": 11.4,
+        "skillPowerMultiplier": 1.14
+      },
+      {
+        "star": 3,
+        "health": 48.2,
+        "attack": 12.8,
+        "skillPowerMultiplier": 1.28
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "flame_ring",
+      "name": "火环连射",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "开战后每7秒",
+      "description": "短时间连续发射火焰弹幕。",
+      "damageFormula": "基础攻击*1.22+3",
+      "skillBackground": "烈焰核心可快速聚拢多段火团。",
+      "effect": "三段火伤并灼烧"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "烈焰人快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "烈焰人在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "烈焰人短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "烈焰人会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "烈焰人完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "烈焰人会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "烈焰人在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "ember_shield",
+      "name": "余烬护体",
+      "cooldown": 9,
+      "type": "被动",
+      "triggerCondition": "生命低于50%",
+      "description": "火焰环绕，短时降低近战伤害。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "高温外焰可阻挡近身压制。",
+      "effect": "减伤16%持续2秒"
+    }
+  ],
+  "story": "烈焰人是持续AOE法术位，擅长中距离火力覆盖。"
 }

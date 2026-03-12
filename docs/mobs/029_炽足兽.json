@@ -1,73 +1,66 @@
 {
-    "id": "mob_029",
-    "name": "炽足兽",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
-        "attack": 3.0,
-        "moveSpeed": 0.22
+  "id": "mob_strider",
+  "name": "炽足兽",
+  "category": "辅助",
+  "baseStats": {
+    "health": 28,
+    "attack": 4.0,
+    "defense": 6,
+    "moveSpeed": 0.3
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.17,
+      "attackPerStar": 0.13,
+      "skillPowerPerStar": 0.13
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 28.0,
+        "attack": 4.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 32.8,
+        "attack": 4.5,
+        "skillPowerMultiplier": 1.13
+      },
+      {
+        "star": 3,
+        "health": 37.5,
+        "attack": 5.0,
+        "skillPowerMultiplier": 1.26
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "lava_stride",
+      "name": "熔步提速",
+      "cooldown": 6,
+      "type": "被动",
+      "triggerCondition": "战斗中每6秒",
+      "description": "节奏升温，短时提高移动速度。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "炽足兽在高温环境更擅长持续奔行。",
+      "effect": "移速+22%持续2秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "炽足兽快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "炽足兽在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "炽足兽短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "炽足兽会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "炽足兽完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "炽足兽会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "炽足兽在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "ember_headbutt",
+      "name": "余烬顶撞",
+      "cooldown": 8,
+      "type": "主动",
+      "triggerCondition": "近战接触后",
+      "description": "头槌附带灼热冲击伤害。",
+      "damageFormula": "基础攻击*1.22+1",
+      "skillBackground": "耐热体质让其冲撞伴随灼伤。",
+      "effect": "额外伤害并附带灼烧1秒"
+    }
+  ],
+  "story": "炽足兽是机动消耗位，依靠移速和持续灼伤拉扯敌人。"
 }

@@ -1,73 +1,66 @@
 {
-    "id": "mob_022",
-    "name": "发光鱿鱼",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
+  "id": "mob_glow_squid",
+  "name": "发光鱿鱼",
+  "category": "辅助",
+  "baseStats": {
+    "health": 22,
+    "attack": 3.0,
+    "defense": 5,
+    "moveSpeed": 0.3
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.18,
+      "attackPerStar": 0.12,
+      "skillPowerPerStar": 0.16
+    },
+    "starValues": [
+      {
+        "star": 1,
+        "health": 22.0,
         "attack": 3.0,
-        "moveSpeed": 0.22
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 26.0,
+        "attack": 3.4,
+        "skillPowerMultiplier": 1.16
+      },
+      {
+        "star": 3,
+        "health": 29.9,
+        "attack": 3.7,
+        "skillPowerMultiplier": 1.32
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "glow_mark",
+      "name": "荧光标记",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "命中敌人时",
+      "description": "标记目标，使其更易被集火。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "荧光分泌物可持续暴露目标位置。",
+      "effect": "目标受伤提高8%持续2秒"
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
-    },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "发光鱿鱼快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "发光鱿鱼在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "发光鱿鱼短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "发光鱿鱼会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "发光鱿鱼完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "发光鱿鱼会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "发光鱿鱼在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "lumen_burst",
+      "name": "流明喷发",
+      "cooldown": 9,
+      "type": "主动",
+      "triggerCondition": "被近身围攻时",
+      "description": "强光爆发短暂干扰周围敌人。",
+      "damageFormula": "基础攻击*1.1+1",
+      "skillBackground": "受惊时会集中释放高亮荧光。",
+      "effect": "小范围致盲0.8秒"
+    }
+  ],
+  "story": "发光鱿鱼是标记辅助位，能显著提高队友对重点目标的处理效率。"
 }

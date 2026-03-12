@@ -1,73 +1,51 @@
 {
-    "id": "mob_063",
-    "name": "女巫",
-    "category": "敌对",
-    "baseStats": {
-        "health": 34,
-        "attack": 7.0,
-        "moveSpeed": 0.27
+  "id": "mob_witch",
+  "name": "女巫",
+  "category": "敌对",
+  "baseStats": { "health": 34, "attack": 6.0, "defense": 8, "moveSpeed": 0.23 },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.17,
+      "attackPerStar": 0.13,
+      "skillPowerPerStar": 0.15
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 34.0,
-                "attack": 7.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 40.1,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 46.2,
-                "attack": 9.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      { "star": 1, "health": 34.0, "attack": 6.0, "skillPowerMultiplier": 1.0 },
+      {
+        "star": 2,
+        "health": 39.8,
+        "attack": 6.8,
+        "skillPowerMultiplier": 1.15
+      },
+      { "star": 3, "health": 45.6, "attack": 7.6, "skillPowerMultiplier": 1.3 }
+    ]
+  },
+  "skills": [
+    {
+      "id": "hex_potion",
+      "name": "诅咒药瓶",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "中距离抛投",
+      "description": "药瓶爆裂施加减益并造成伤害。",
+      "damageFormula": "基础攻击*1.22+2",
+      "skillBackground": "调配药水是女巫最核心的战斗方式。",
+      "effect": "伤害并降攻降速1秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "女巫快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "女巫在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "女巫短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "女巫会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "女巫完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "女巫会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "女巫在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "brew_heal",
+      "name": "急酿回复",
+      "cooldown": 10,
+      "type": "被动",
+      "triggerCondition": "生命低于45%",
+      "description": "立刻饮药回复生命维持作战。",
+      "damageFormula": "回复=最大生命*0.12",
+      "skillBackground": "随身药剂让其有较高自救能力。",
+      "effect": "回复生命并清除中毒"
+    }
+  ],
+  "story": "女巫是持续消耗法术位，能打减益也有不错自保。"
 }

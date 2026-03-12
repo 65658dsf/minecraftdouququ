@@ -1,73 +1,66 @@
 {
-    "id": "mob_087",
-    "name": "雪傀儡",
-    "category": "无差别",
-    "baseStats": {
-        "health": 38,
-        "attack": 8.0,
-        "moveSpeed": 0.26
+  "id": "mob_snow_golem",
+  "name": "雪傀儡",
+  "category": "无差别",
+  "baseStats": {
+    "health": 26,
+    "attack": 6.0,
+    "defense": 6,
+    "moveSpeed": 0.25
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.16,
+      "attackPerStar": 0.14,
+      "skillPowerPerStar": 0.14
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 38.0,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 44.8,
-                "attack": 9.1,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 51.7,
-                "attack": 10.2,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 26.0,
+        "attack": 6.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 30.2,
+        "attack": 6.8,
+        "skillPowerMultiplier": 1.14
+      },
+      {
+        "star": 3,
+        "health": 34.3,
+        "attack": 7.7,
+        "skillPowerMultiplier": 1.28
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "snow_barrage",
+      "name": "雪球连发",
+      "cooldown": 6,
+      "type": "主动",
+      "triggerCondition": "中距离目标存在",
+      "description": "快速抛射雪球造成减速压制。",
+      "damageFormula": "基础攻击*1.16+1",
+      "skillBackground": "持续抛投让雪傀儡有稳定控场力。",
+      "effect": "额外伤害并减速1.2秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "雪傀儡快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "雪傀儡在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "雪傀儡短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "雪傀儡会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "雪傀儡完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "雪傀儡会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "雪傀儡在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "frost_coat",
+      "name": "霜甲附着",
+      "cooldown": 9,
+      "type": "被动",
+      "triggerCondition": "被近战命中",
+      "description": "寒霜反冲降低攻击者攻速。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "低温外壳会让近身者动作迟缓。",
+      "effect": "敌方攻速-12%持续1秒"
+    }
+  ],
+  "story": "雪傀儡是远程控制位，偏减速牵制与风筝。"
 }

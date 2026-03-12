@@ -1,73 +1,66 @@
 {
-    "id": "mob_045",
-    "name": "狼",
-    "category": "中立",
-    "baseStats": {
-        "health": 28,
-        "attack": 5.0,
-        "moveSpeed": 0.25
+  "id": "mob_wolf",
+  "name": "狼",
+  "category": "中立",
+  "baseStats": {
+    "health": 28,
+    "attack": 7.0,
+    "defense": 6,
+    "moveSpeed": 0.34
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.17,
+      "attackPerStar": 0.15,
+      "skillPowerPerStar": 0.12
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 28.0,
-                "attack": 5.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 33.0,
-                "attack": 5.7,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 38.1,
-                "attack": 6.4,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 28.0,
+        "attack": 7.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 32.8,
+        "attack": 8.1,
+        "skillPowerMultiplier": 1.12
+      },
+      {
+        "star": 3,
+        "health": 37.5,
+        "attack": 9.1,
+        "skillPowerMultiplier": 1.24
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "pack_howl",
+      "name": "狼群嚎令",
+      "cooldown": 8,
+      "type": "主动",
+      "triggerCondition": "友军接近时",
+      "description": "发出嚎叫，提高附近友军攻速。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "群狼协同狩猎依赖统一号令。",
+      "effect": "友军攻速+12%持续2秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "狼快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "狼在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "狼短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "狼会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "狼完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "狼会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "狼在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "throat_bite",
+      "name": "锁喉撕咬",
+      "cooldown": 6,
+      "type": "主动",
+      "triggerCondition": "背后命中时",
+      "description": "咬住要害打出高额单体伤害。",
+      "damageFormula": "基础攻击*1.28+1",
+      "skillBackground": "狼擅长通过咬合迅速结束战斗。",
+      "effect": "额外伤害并流血1秒"
+    }
+  ],
+  "story": "狼是协同突击位，兼具团队增幅和收割能力。"
 }

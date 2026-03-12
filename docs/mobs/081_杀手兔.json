@@ -1,73 +1,66 @@
 {
-    "id": "mob_081",
-    "name": "杀手兔",
-    "category": "敌对",
-    "baseStats": {
-        "health": 34,
-        "attack": 7.0,
-        "moveSpeed": 0.27
+  "id": "mob_killer_rabbit",
+  "name": "杀手兔",
+  "category": "敌对",
+  "baseStats": {
+    "health": 20,
+    "attack": 11.0,
+    "defense": 4,
+    "moveSpeed": 0.38
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.14,
+      "attackPerStar": 0.17,
+      "skillPowerPerStar": 0.13
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 34.0,
-                "attack": 7.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 40.1,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 46.2,
-                "attack": 9.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 20.0,
+        "attack": 11.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 22.8,
+        "attack": 12.9,
+        "skillPowerMultiplier": 1.13
+      },
+      {
+        "star": 3,
+        "health": 25.6,
+        "attack": 14.7,
+        "skillPowerMultiplier": 1.26
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "rabbit_assault",
+      "name": "疯跃连斩",
+      "cooldown": 6,
+      "type": "主动",
+      "triggerCondition": "接敌后",
+      "description": "连续跳斩造成高频爆发伤害。",
+      "damageFormula": "基础攻击*1.3+2",
+      "skillBackground": "异常攻击性让其出手极快。",
+      "effect": "两段额外伤害"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "杀手兔快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "杀手兔在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "杀手兔短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "杀手兔会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "杀手兔完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "杀手兔会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "杀手兔在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "panic_instinct",
+      "name": "狂性本能",
+      "cooldown": 8,
+      "type": "被动",
+      "triggerCondition": "生命低于40%",
+      "description": "濒危时攻速显著提升。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "极端状态会触发更强求生攻击。",
+      "effect": "攻速+22%持续2秒"
+    }
+  ],
+  "story": "杀手兔是极端刺客位，爆发高但生存较差。"
 }

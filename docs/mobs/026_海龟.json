@@ -1,73 +1,66 @@
 {
-    "id": "mob_026",
-    "name": "海龟",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
-        "attack": 3.0,
-        "moveSpeed": 0.22
+  "id": "mob_turtle",
+  "name": "海龟",
+  "category": "辅助",
+  "baseStats": {
+    "health": 48,
+    "attack": 4.0,
+    "defense": 14,
+    "moveSpeed": 0.15
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.22,
+      "attackPerStar": 0.1,
+      "skillPowerPerStar": 0.1
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 48.0,
+        "attack": 4.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 58.6,
+        "attack": 4.4,
+        "skillPowerMultiplier": 1.1
+      },
+      {
+        "star": 3,
+        "health": 69.1,
+        "attack": 4.8,
+        "skillPowerMultiplier": 1.2
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "shell_fortress",
+      "name": "龟壳要塞",
+      "cooldown": 9,
+      "type": "被动",
+      "triggerCondition": "生命低于60%",
+      "description": "缩壳防御，显著降低所受伤害。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "硬壳是海龟最可靠的生存资本。",
+      "effect": "减伤30%持续2秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "海龟快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "海龟在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "海龟短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "海龟会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "海龟完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "海龟会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "海龟在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "tidal_bite",
+      "name": "潮汐咬合",
+      "cooldown": 8,
+      "type": "主动",
+      "triggerCondition": "近战命中后",
+      "description": "咬合附带潮汐冲击，拖慢目标。",
+      "damageFormula": "基础攻击*1.15+2",
+      "skillBackground": "稳健咬合配合体重可持续牵制对手。",
+      "effect": "额外伤害并减速1.2秒"
+    }
+  ],
+  "story": "海龟是极致耐久位，节奏慢但正面抗压能力极强。"
 }

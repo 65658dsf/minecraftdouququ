@@ -1,73 +1,66 @@
 {
-    "id": "mob_032",
-    "name": "村民",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
-        "attack": 3.0,
-        "moveSpeed": 0.22
+  "id": "mob_villager",
+  "name": "村民",
+  "category": "辅助",
+  "baseStats": {
+    "health": 22,
+    "attack": 2.0,
+    "defense": 5,
+    "moveSpeed": 0.22
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.17,
+      "attackPerStar": 0.12,
+      "skillPowerPerStar": 0.16
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 22.0,
+        "attack": 2.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 25.7,
+        "attack": 2.2,
+        "skillPowerMultiplier": 1.16
+      },
+      {
+        "star": 3,
+        "health": 29.4,
+        "attack": 2.5,
+        "skillPowerMultiplier": 1.32
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "trade_supply",
+      "name": "补给交易",
+      "cooldown": 9,
+      "type": "主动",
+      "triggerCondition": "友军生命低于40%",
+      "description": "提供补给，恢复附近友军少量生命。",
+      "damageFormula": "回复=最大生命*0.06",
+      "skillBackground": "村民擅长资源调配与后勤支援。",
+      "effect": "范围友军回复生命"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "村民快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "村民在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "村民短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "村民会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "村民完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "村民会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "村民在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "panic_run",
+      "name": "慌张逃散",
+      "cooldown": 8,
+      "type": "被动",
+      "triggerCondition": "被近战锁定时",
+      "description": "迅速躲闪，降低被连续命中概率。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "生存本能促使村民优先避险。",
+      "effect": "移速+20%持续1.5秒"
+    }
+  ],
+  "story": "村民是后勤辅助位，战斗力低但能提供恢复与牵制。"
 }

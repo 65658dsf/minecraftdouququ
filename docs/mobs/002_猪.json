@@ -1,73 +1,77 @@
 {
-    "id": "mob_002",
-    "name": "猪",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
-        "attack": 3.0,
-        "moveSpeed": 0.22
+  "id": "mob_pig",
+  "name": "猪",
+  "category": "辅助",
+  "baseStats": {
+    "health": 36,
+    "attack": 4.0,
+    "defense": 10,
+    "moveSpeed": 0.2
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.2,
+      "attackPerStar": 0.1,
+      "skillPowerPerStar": 0.1
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 36.0,
+        "attack": 4.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 43.2,
+        "attack": 4.4,
+        "skillPowerMultiplier": 1.1
+      },
+      {
+        "star": 3,
+        "health": 50.4,
+        "attack": 4.8,
+        "skillPowerMultiplier": 1.2
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "boar_hide",
+      "name": "厚脂防护",
+      "cooldown": 6,
+      "type": "被动",
+      "triggerCondition": "受到单次高伤害时",
+      "description": "猪短暂绷紧皮脂层，降低接下来的承伤。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "猪的皮下脂肪厚实，能在冲撞中分散冲击力。",
+      "effect": "2秒内减伤25%"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "猪快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "猪在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "猪短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "猪会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "猪完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "猪会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "猪在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "mud_dash",
+      "name": "泥冲突进",
+      "cooldown": 8,
+      "type": "主动",
+      "triggerCondition": "靠近敌方前排时",
+      "description": "猪借势低头冲刺，用体重压迫目标站位。",
+      "damageFormula": "基础攻击*1.05+2",
+      "skillBackground": "在泥地里常年奔突，让猪拥有稳定的突进能力。",
+      "effect": "击退目标并减速1.2秒"
+    },
+    {
+      "id": "stubborn_grit",
+      "name": "倔强硬撑",
+      "cooldown": 10,
+      "type": "被动",
+      "triggerCondition": "生命低于40%时",
+      "description": "猪在濒危时硬撑阵线，缓慢抬升血线。",
+      "damageFormula": "回复=最大生命*0.1",
+      "skillBackground": "强烈求生本能让猪在逆境中仍能稳定续航。",
+      "effect": "立即回复生命并提升防御2秒"
+    }
+  ],
+  "story": "猪定位为耐久前排，血厚防高但输出偏低，擅长拖长战线。"
 }

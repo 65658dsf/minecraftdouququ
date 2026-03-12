@@ -1,73 +1,66 @@
 {
-    "id": "mob_020",
-    "name": "鳕鱼",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
+  "id": "mob_cod",
+  "name": "鳕鱼",
+  "category": "辅助",
+  "baseStats": {
+    "health": 13,
+    "attack": 3.0,
+    "defense": 3,
+    "moveSpeed": 0.31
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.16,
+      "attackPerStar": 0.14,
+      "skillPowerPerStar": 0.13
+    },
+    "starValues": [
+      {
+        "star": 1,
+        "health": 13.0,
         "attack": 3.0,
-        "moveSpeed": 0.22
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 15.1,
+        "attack": 3.4,
+        "skillPowerMultiplier": 1.13
+      },
+      {
+        "star": 3,
+        "health": 17.2,
+        "attack": 3.8,
+        "skillPowerMultiplier": 1.26
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "cold_fin",
+      "name": "寒鳍拍击",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "近战接触后",
+      "description": "拍尾附带寒意，减缓敌方移动。",
+      "damageFormula": "基础攻击*1.18+1",
+      "skillBackground": "冷水环境让其攻击带有迟滞效果。",
+      "effect": "造成伤害并减速1秒"
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
-    },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "鳕鱼快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "鳕鱼在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "鳕鱼短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "鳕鱼会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "鳕鱼完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "鳕鱼会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "鳕鱼在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "deep_hold",
+      "name": "深潜稳态",
+      "cooldown": 9,
+      "type": "被动",
+      "triggerCondition": "生命低于35%",
+      "description": "短时提高防御，避免被迅速收割。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "深潜本能让鳕鱼在危险时更沉稳。",
+      "effect": "防御+3持续2.5秒"
+    }
+  ],
+  "story": "鳕鱼是中低速控制位，靠减速与稳态拖慢敌方推进。"
 }

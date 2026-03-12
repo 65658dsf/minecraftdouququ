@@ -1,73 +1,66 @@
 {
-    "id": "mob_083",
-    "name": "巨人",
-    "category": "敌对",
-    "baseStats": {
-        "health": 180,
+  "id": "mob_giant",
+  "name": "巨人",
+  "category": "敌对",
+  "baseStats": {
+    "health": 180,
+    "attack": 20.0,
+    "defense": 20,
+    "moveSpeed": 0.16
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.16,
+      "attackPerStar": 0.1,
+      "skillPowerPerStar": 0.1
+    },
+    "starValues": [
+      {
+        "star": 1,
+        "health": 180.0,
         "attack": 20.0,
-        "moveSpeed": 0.18
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 208.8,
+        "attack": 22.0,
+        "skillPowerMultiplier": 1.1
+      },
+      {
+        "star": 3,
+        "health": 237.6,
+        "attack": 24.0,
+        "skillPowerMultiplier": 1.2
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "titan_stomp",
+      "name": "泰坦践踏",
+      "cooldown": 9,
+      "type": "主动",
+      "triggerCondition": "近战接触后",
+      "description": "重踏地面造成大范围震击伤害。",
+      "damageFormula": "基础攻击*1.35+8",
+      "skillBackground": "体型优势让其每一步都带有冲击波。",
+      "effect": "范围高伤并眩晕0.6秒"
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 180.0,
-                "attack": 20.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 212.4,
-                "attack": 22.8,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 244.8,
-                "attack": 25.6,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
-    },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "巨人快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "巨人在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "巨人短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "巨人会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "巨人完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "巨人会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "巨人在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "colossus_skin",
+      "name": "巨躯硬化",
+      "cooldown": 11,
+      "type": "被动",
+      "triggerCondition": "生命低于60%",
+      "description": "表层硬化，显著降低后续承伤。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "巨躯在危急时会进入防御姿态。",
+      "effect": "减伤24%持续2秒"
+    }
+  ],
+  "story": "巨人是终极重装位，移动慢但拥有极高压场能力。"
 }

@@ -1,73 +1,66 @@
 {
-    "id": "mob_024",
-    "name": "青蛙",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
-        "attack": 3.0,
-        "moveSpeed": 0.22
+  "id": "mob_frog",
+  "name": "青蛙",
+  "category": "辅助",
+  "baseStats": {
+    "health": 19,
+    "attack": 4.0,
+    "defense": 5,
+    "moveSpeed": 0.32
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.17,
+      "attackPerStar": 0.14,
+      "skillPowerPerStar": 0.14
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 19.0,
+        "attack": 4.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 22.2,
+        "attack": 4.6,
+        "skillPowerMultiplier": 1.14
+      },
+      {
+        "star": 3,
+        "health": 25.5,
+        "attack": 5.1,
+        "skillPowerMultiplier": 1.28
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "tongue_lash",
+      "name": "弹舌鞭击",
+      "cooldown": 6,
+      "type": "主动",
+      "triggerCondition": "中距离目标出现时",
+      "description": "长舌牵拉目标并造成额外伤害。",
+      "damageFormula": "基础攻击*1.24+1",
+      "skillBackground": "弹射舌头是青蛙最具代表性的捕食方式。",
+      "effect": "拉近目标并减速1秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "青蛙快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "青蛙在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "青蛙短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "青蛙会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "青蛙完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "青蛙会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "青蛙在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "wet_leap",
+      "name": "湿跃回避",
+      "cooldown": 8,
+      "type": "被动",
+      "triggerCondition": "被集火时",
+      "description": "借地形跳开，短时提升闪避率。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "爆发跳跃让青蛙可快速脱离危险。",
+      "effect": "闪避+14%持续2秒"
+    }
+  ],
+  "story": "青蛙是拉扯位单位，擅长中距离先手与短时脱战。"
 }

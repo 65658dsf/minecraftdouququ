@@ -1,73 +1,66 @@
 {
-    "id": "mob_062",
-    "name": "恼鬼",
-    "category": "敌对",
-    "baseStats": {
-        "health": 34,
-        "attack": 7.0,
-        "moveSpeed": 0.27
+  "id": "mob_vex",
+  "name": "恼鬼",
+  "category": "敌对",
+  "baseStats": {
+    "health": 18,
+    "attack": 8.0,
+    "defense": 4,
+    "moveSpeed": 0.37
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.14,
+      "attackPerStar": 0.17,
+      "skillPowerPerStar": 0.13
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 34.0,
-                "attack": 7.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 40.1,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 46.2,
-                "attack": 9.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 18.0,
+        "attack": 8.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 20.5,
+        "attack": 9.4,
+        "skillPowerMultiplier": 1.13
+      },
+      {
+        "star": 3,
+        "health": 23.0,
+        "attack": 10.7,
+        "skillPowerMultiplier": 1.26
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "phase_stab",
+      "name": "穿墙突刺",
+      "cooldown": 6,
+      "type": "主动",
+      "triggerCondition": "目标后方有空位",
+      "description": "穿透位面从背后刺击目标。",
+      "damageFormula": "基础攻击*1.3+1",
+      "skillBackground": "灵体形态允许其忽略地形干扰。",
+      "effect": "背刺额外伤害"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "恼鬼快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "恼鬼在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "恼鬼短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "恼鬼会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "恼鬼完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "恼鬼会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "恼鬼在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "spirit_flicker",
+      "name": "魂火闪动",
+      "cooldown": 8,
+      "type": "被动",
+      "triggerCondition": "受到致命伤前",
+      "description": "短暂虚化规避一次高额伤害。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "恼鬼可在瞬间切换实体状态。",
+      "effect": "一次伤害减免35%"
+    }
+  ],
+  "story": "恼鬼是高威胁刺客位，切后排能力极强但身板较脆。"
 }

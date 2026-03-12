@@ -1,73 +1,66 @@
 {
-    "id": "mob_039",
-    "name": "僵尸猪灵",
-    "category": "中立",
-    "baseStats": {
-        "health": 28,
-        "attack": 5.0,
-        "moveSpeed": 0.25
+  "id": "mob_zombified_piglin",
+  "name": "僵尸猪灵",
+  "category": "中立",
+  "baseStats": {
+    "health": 34,
+    "attack": 7.0,
+    "defense": 7,
+    "moveSpeed": 0.25
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.18,
+      "attackPerStar": 0.14,
+      "skillPowerPerStar": 0.12
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 28.0,
-                "attack": 5.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 33.0,
-                "attack": 5.7,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 38.1,
-                "attack": 6.4,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 34.0,
+        "attack": 7.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 40.1,
+        "attack": 8.0,
+        "skillPowerMultiplier": 1.12
+      },
+      {
+        "star": 3,
+        "health": 46.2,
+        "attack": 9.0,
+        "skillPowerMultiplier": 1.24
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "rage_chain",
+      "name": "亡怒连锁",
+      "cooldown": 8,
+      "type": "被动",
+      "triggerCondition": "友军阵亡时",
+      "description": "受到刺激后攻击与减伤同步提高。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "亡灵化后情绪更极端，易被刺激。",
+      "effect": "攻击+12%减伤12%持续2秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "僵尸猪灵快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "僵尸猪灵在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "僵尸猪灵短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "僵尸猪灵会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "僵尸猪灵完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "僵尸猪灵会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "僵尸猪灵在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "gold_blade",
+      "name": "镀金斩击",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "近战连击时",
+      "description": "金刀重斩打出高额收割伤害。",
+      "damageFormula": "基础攻击*1.28+2",
+      "skillBackground": "武器挥砍习惯保留于亡灵躯体。",
+      "effect": "额外伤害并附加流血1秒"
+    }
+  ],
+  "story": "僵尸猪灵是愤怒反扑位，越在逆风中越容易爆发。"
 }

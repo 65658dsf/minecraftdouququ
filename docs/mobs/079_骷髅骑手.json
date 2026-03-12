@@ -1,73 +1,66 @@
 {
-    "id": "mob_079",
-    "name": "骷髅骑手",
-    "category": "敌对",
-    "baseStats": {
-        "health": 34,
-        "attack": 7.0,
-        "moveSpeed": 0.27
+  "id": "mob_skeleton_horseman",
+  "name": "骷髅骑手",
+  "category": "敌对",
+  "baseStats": {
+    "health": 38,
+    "attack": 10.0,
+    "defense": 8,
+    "moveSpeed": 0.3
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.17,
+      "attackPerStar": 0.14,
+      "skillPowerPerStar": 0.12
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 34.0,
-                "attack": 7.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 40.1,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 46.2,
-                "attack": 9.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 38.0,
+        "attack": 10.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 44.5,
+        "attack": 11.4,
+        "skillPowerMultiplier": 1.12
+      },
+      {
+        "star": 3,
+        "health": 50.9,
+        "attack": 12.8,
+        "skillPowerMultiplier": 1.24
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "storm_volley",
+      "name": "雷骑齐射",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "中距离锁定时",
+      "description": "骑射连发并附带雷击余波。",
+      "damageFormula": "基础攻击*1.24+3",
+      "skillBackground": "骑乘稳定性提升了弓箭火力效率。",
+      "effect": "额外伤害并感电1秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "骷髅骑手快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "骷髅骑手在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "骷髅骑手短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "骷髅骑手会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "骷髅骑手完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "骷髅骑手会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "骷髅骑手在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "ghost_charge",
+      "name": "幽驰冲阵",
+      "cooldown": 9,
+      "type": "被动",
+      "triggerCondition": "击杀后",
+      "description": "短时提升移速并减少受控。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "亡灵坐骑让其转场能力更强。",
+      "effect": "移速+18%韧性提升2秒"
+    }
+  ],
+  "story": "骷髅骑手是机动射击位，擅长边打边拉扯。"
 }

@@ -1,73 +1,66 @@
 {
-    "id": "mob_072",
-    "name": "恶魂",
-    "category": "敌对",
-    "baseStats": {
-        "health": 34,
-        "attack": 7.0,
-        "moveSpeed": 0.27
+  "id": "mob_ghast",
+  "name": "恶魂",
+  "category": "敌对",
+  "baseStats": {
+    "health": 30,
+    "attack": 11.0,
+    "defense": 5,
+    "moveSpeed": 0.27
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.16,
+      "attackPerStar": 0.15,
+      "skillPowerPerStar": 0.13
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 34.0,
-                "attack": 7.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 40.1,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 46.2,
-                "attack": 9.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 30.0,
+        "attack": 11.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 34.8,
+        "attack": 12.7,
+        "skillPowerMultiplier": 1.13
+      },
+      {
+        "star": 3,
+        "health": 39.6,
+        "attack": 14.3,
+        "skillPowerMultiplier": 1.26
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "fire_orb",
+      "name": "烈焰爆弹",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "中远距离目标存在",
+      "description": "发射爆弹造成范围火焰伤害。",
+      "damageFormula": "基础攻击*1.28+3",
+      "skillBackground": "高压火球是恶魂的核心火力来源。",
+      "effect": "范围伤害并灼烧1秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "恶魂快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "恶魂在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "恶魂短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "恶魂会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "恶魂完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "恶魂会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "恶魂在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "wail_echo",
+      "name": "哀嚎回响",
+      "cooldown": 9,
+      "type": "被动",
+      "triggerCondition": "被集火时",
+      "description": "哀嚎干扰敌方命中与节奏。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "尖啸可让敌方短时失去专注。",
+      "effect": "敌方命中-10%持续2秒"
+    }
+  ],
+  "story": "恶魂是远程轰炸位，适合在后排持续制造范围压力。"
 }

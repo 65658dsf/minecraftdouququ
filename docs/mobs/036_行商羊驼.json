@@ -1,73 +1,66 @@
 {
-    "id": "mob_036",
-    "name": "行商羊驼",
-    "category": "中立",
-    "baseStats": {
-        "health": 28,
+  "id": "mob_trader_llama",
+  "name": "行商羊驼",
+  "category": "中立",
+  "baseStats": {
+    "health": 32,
+    "attack": 5.0,
+    "defense": 8,
+    "moveSpeed": 0.24
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.18,
+      "attackPerStar": 0.13,
+      "skillPowerPerStar": 0.13
+    },
+    "starValues": [
+      {
+        "star": 1,
+        "health": 32.0,
         "attack": 5.0,
-        "moveSpeed": 0.25
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 37.8,
+        "attack": 5.7,
+        "skillPowerMultiplier": 1.13
+      },
+      {
+        "star": 3,
+        "health": 43.5,
+        "attack": 6.3,
+        "skillPowerMultiplier": 1.26
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "guard_spit",
+      "name": "护主喷击",
+      "cooldown": 6,
+      "type": "主动",
+      "triggerCondition": "友军受击时",
+      "description": "快速反喷攻击威胁目标。",
+      "damageFormula": "基础攻击*1.2+1",
+      "skillBackground": "护卫本能让行商羊驼反应更激进。",
+      "effect": "额外伤害并短暂击退"
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 28.0,
-                "attack": 5.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 33.0,
-                "attack": 5.7,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 38.1,
-                "attack": 6.4,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
-    },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "行商羊驼快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "行商羊驼在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "行商羊驼短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "行商羊驼会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "行商羊驼完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "行商羊驼会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "行商羊驼在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "caravan_bell",
+      "name": "驼铃鼓舞",
+      "cooldown": 10,
+      "type": "被动",
+      "triggerCondition": "击杀后",
+      "description": "振奋附近友军，提高短时移速。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "驼铃节奏可统一队伍推进步伐。",
+      "effect": "友军移速+12%持续2秒"
+    }
+  ],
+  "story": "行商羊驼是护卫型中程位，兼顾反制与团队节奏。"
 }

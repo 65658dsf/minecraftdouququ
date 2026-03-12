@@ -1,73 +1,66 @@
 {
-    "id": "mob_010",
-    "name": "蝙蝠",
-    "category": "被动",
-    "baseStats": {
-        "health": 10,
-        "attack": 1.5,
-        "moveSpeed": 0.3
+  "id": "mob_bat",
+  "name": "蝙蝠",
+  "category": "辅助",
+  "baseStats": {
+    "health": 10,
+    "attack": 2.0,
+    "defense": 2,
+    "moveSpeed": 0.38
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.12,
+      "attackPerStar": 0.15,
+      "skillPowerPerStar": 0.16
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 10.0,
-                "attack": 1.5,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 11.8,
-                "attack": 1.7,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 13.6,
-                "attack": 1.9,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 10.0,
+        "attack": 2.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 11.2,
+        "attack": 2.3,
+        "skillPowerMultiplier": 1.16
+      },
+      {
+        "star": 3,
+        "health": 12.4,
+        "attack": 2.6,
+        "skillPowerMultiplier": 1.32
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "ultrasonic_jam",
+      "name": "超声扰频",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "进入战斗后每7秒",
+      "description": "发出尖啸干扰目标，降低其命中率。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "蝙蝠依靠超声定位，也能干扰敌方感知。",
+      "effect": "目标命中率下降2秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "蝙蝠快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "蝙蝠在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "蝙蝠短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "蝙蝠会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "蝙蝠完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "蝙蝠会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "蝙蝠在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "wing_evade",
+      "name": "急振闪避",
+      "cooldown": 6,
+      "type": "被动",
+      "triggerCondition": "受到近战攻击时",
+      "description": "瞬间拔高位移，规避后续追击。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "灵活翼展让蝙蝠在狭小空间也能急转。",
+      "effect": "移速+30%，持续1秒"
+    }
+  ],
+  "story": "蝙蝠为功能干扰位，输出低但能显著影响敌方命中与追击效率。"
 }

@@ -1,73 +1,66 @@
 {
-    "id": "mob_086",
-    "name": "铜傀儡",
-    "category": "无差别",
-    "baseStats": {
-        "health": 38,
-        "attack": 8.0,
-        "moveSpeed": 0.26
+  "id": "mob_copper_golem",
+  "name": "铜傀儡",
+  "category": "无差别",
+  "baseStats": {
+    "health": 58,
+    "attack": 10.0,
+    "defense": 13,
+    "moveSpeed": 0.18
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.18,
+      "attackPerStar": 0.12,
+      "skillPowerPerStar": 0.11
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 38.0,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 44.8,
-                "attack": 9.1,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 51.7,
-                "attack": 10.2,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 58.0,
+        "attack": 10.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 68.4,
+        "attack": 11.2,
+        "skillPowerMultiplier": 1.11
+      },
+      {
+        "star": 3,
+        "health": 78.9,
+        "attack": 12.4,
+        "skillPowerMultiplier": 1.22
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "copper_punch",
+      "name": "铜拳重击",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "近战命中后",
+      "description": "机械重拳造成破甲物理伤害。",
+      "damageFormula": "基础攻击*1.26+3",
+      "skillBackground": "金属结构赋予其高动能直拳。",
+      "effect": "额外伤害并降防1秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "铜傀儡快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "铜傀儡在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "铜傀儡短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "铜傀儡会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "铜傀儡完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "铜傀儡会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "铜傀儡在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "oxidation_guard",
+      "name": "氧化护层",
+      "cooldown": 10,
+      "type": "被动",
+      "triggerCondition": "生命低于50%",
+      "description": "外层硬化提高减伤但稍降移速。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "氧化层在战斗中可提供额外保护。",
+      "effect": "减伤20%持续2秒"
+    }
+  ],
+  "story": "铜傀儡是稳健机械前排，抗压与反击兼备。"
 }

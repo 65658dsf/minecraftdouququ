@@ -1,73 +1,66 @@
 {
-    "id": "mob_055",
-    "name": "史莱姆",
-    "category": "敌对",
-    "baseStats": {
-        "health": 34,
-        "attack": 7.0,
-        "moveSpeed": 0.27
+  "id": "mob_slime",
+  "name": "史莱姆",
+  "category": "敌对",
+  "baseStats": {
+    "health": 36,
+    "attack": 6.0,
+    "defense": 9,
+    "moveSpeed": 0.2
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.2,
+      "attackPerStar": 0.12,
+      "skillPowerPerStar": 0.11
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 34.0,
-                "attack": 7.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 40.1,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 46.2,
-                "attack": 9.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 36.0,
+        "attack": 6.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 43.2,
+        "attack": 6.7,
+        "skillPowerMultiplier": 1.11
+      },
+      {
+        "star": 3,
+        "health": 50.4,
+        "attack": 7.4,
+        "skillPowerMultiplier": 1.22
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "gel_split",
+      "name": "胶质分裂",
+      "cooldown": 10,
+      "type": "被动",
+      "triggerCondition": "生命低于35%",
+      "description": "分裂出小体，分担部分伤害。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "胶质结构让其可通过分裂延命。",
+      "effect": "减伤20%持续2秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "史莱姆快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "史莱姆在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "史莱姆短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "史莱姆会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "史莱姆完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "史莱姆会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "史莱姆在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "sticky_slam",
+      "name": "粘液重拍",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "近战命中时",
+      "description": "拍击附带黏滞，限制目标移动。",
+      "damageFormula": "基础攻击*1.2+2",
+      "skillBackground": "高粘度体液会拖慢被击中目标。",
+      "effect": "额外伤害并减速1秒"
+    }
+  ],
+  "story": "史莱姆是持续缠斗位，靠高韧性与减速磨死对手。"
 }

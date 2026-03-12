@@ -1,73 +1,66 @@
 {
-    "id": "mob_005",
-    "name": "哞菇",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
-        "attack": 3.0,
-        "moveSpeed": 0.22
+  "id": "mob_mooshroom",
+  "name": "哞菇",
+  "category": "辅助",
+  "baseStats": {
+    "health": 40,
+    "attack": 4.0,
+    "defense": 12,
+    "moveSpeed": 0.18
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.21,
+      "attackPerStar": 0.1,
+      "skillPowerPerStar": 0.12
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 40.0,
+        "attack": 4.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 48.4,
+        "attack": 4.4,
+        "skillPowerMultiplier": 1.12
+      },
+      {
+        "star": 3,
+        "health": 56.8,
+        "attack": 4.8,
+        "skillPowerMultiplier": 1.24
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "spore_cloud",
+      "name": "孢子云雾",
+      "cooldown": 8,
+      "type": "主动",
+      "triggerCondition": "被近战命中后",
+      "description": "释放孢子扰乱敌人视野与走位。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "蘑菇体表孢子在受激时会迅速扩散。",
+      "effect": "周围敌人命中率降低2秒"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "哞菇快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "哞菇在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "哞菇短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "哞菇会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "哞菇完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "哞菇会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "哞菇在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "fungal_regen",
+      "name": "菌丝再生",
+      "cooldown": 12,
+      "type": "被动",
+      "triggerCondition": "每12秒触发",
+      "description": "菌丝活性提升，持续恢复生命值。",
+      "damageFormula": "回复=最大生命*0.06",
+      "skillBackground": "菌丝网络可快速修复受损组织。",
+      "effect": "回复生命并清除1层流血"
+    }
+  ],
+  "story": "哞菇是续航型防御单位，抗压强并擅长制造消耗战。"
 }

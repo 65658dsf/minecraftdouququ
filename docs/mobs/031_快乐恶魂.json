@@ -1,73 +1,66 @@
 {
-    "id": "mob_031",
-    "name": "快乐恶魂",
-    "category": "被动",
-    "baseStats": {
-        "health": 20,
-        "attack": 3.0,
-        "moveSpeed": 0.22
+  "id": "mob_happy_ghast",
+  "name": "快乐恶魂",
+  "category": "辅助",
+  "baseStats": {
+    "health": 24,
+    "attack": 5.0,
+    "defense": 5,
+    "moveSpeed": 0.29
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.16,
+      "attackPerStar": 0.14,
+      "skillPowerPerStar": 0.15
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 20.0,
-                "attack": 3.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 23.6,
-                "attack": 3.4,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 27.2,
-                "attack": 3.8,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 24.0,
+        "attack": 5.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 27.8,
+        "attack": 5.7,
+        "skillPowerMultiplier": 1.15
+      },
+      {
+        "star": 3,
+        "health": 31.6,
+        "attack": 6.4,
+        "skillPowerMultiplier": 1.3
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "joy_burst",
+      "name": "欢笑光弹",
+      "cooldown": 7,
+      "type": "主动",
+      "triggerCondition": "中距离锁定时",
+      "description": "发射光弹对单体造成高额伤害。",
+      "damageFormula": "基础攻击*1.3+2",
+      "skillBackground": "情绪高涨时会释放更稳定的能量弹。",
+      "effect": "额外伤害并小幅击退"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "快乐恶魂快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "快乐恶魂在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "快乐恶魂短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "快乐恶魂会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "快乐恶魂完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "快乐恶魂会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "快乐恶魂在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "uplift_aura",
+      "name": "鼓舞光环",
+      "cooldown": 10,
+      "type": "被动",
+      "triggerCondition": "击杀后",
+      "description": "短时提升周围友军攻击力。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "愉悦能量会感染身边同伴。",
+      "effect": "友军攻击+8%持续2秒"
+    }
+  ],
+  "story": "快乐恶魂是中程火力支援位，兼具输出与团队增益。"
 }

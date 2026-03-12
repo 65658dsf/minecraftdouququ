@@ -1,73 +1,66 @@
 {
-    "id": "mob_074",
-    "name": "岩浆怪",
-    "category": "敌对",
-    "baseStats": {
-        "health": 34,
-        "attack": 7.0,
-        "moveSpeed": 0.27
+  "id": "mob_magma_cube",
+  "name": "岩浆怪",
+  "category": "敌对",
+  "baseStats": {
+    "health": 48,
+    "attack": 9.0,
+    "defense": 11,
+    "moveSpeed": 0.2
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.19,
+      "attackPerStar": 0.12,
+      "skillPowerPerStar": 0.12
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 34.0,
-                "attack": 7.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 40.1,
-                "attack": 8.0,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 46.2,
-                "attack": 9.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
+    "starValues": [
+      {
+        "star": 1,
+        "health": 48.0,
+        "attack": 9.0,
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 57.1,
+        "attack": 10.1,
+        "skillPowerMultiplier": 1.12
+      },
+      {
+        "star": 3,
+        "health": 66.2,
+        "attack": 11.2,
+        "skillPowerMultiplier": 1.24
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "molten_slam",
+      "name": "熔核重坠",
+      "cooldown": 8,
+      "type": "主动",
+      "triggerCondition": "跳跃落地时",
+      "description": "落地冲击造成范围熔伤。",
+      "damageFormula": "基础攻击*1.25+3",
+      "skillBackground": "高温熔核在撞击时会剧烈外溅。",
+      "effect": "范围伤害并减速"
     },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "岩浆怪快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "岩浆怪在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "岩浆怪短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "岩浆怪会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "岩浆怪完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "岩浆怪会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "岩浆怪在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "lava_membrane",
+      "name": "熔膜护层",
+      "cooldown": 9,
+      "type": "被动",
+      "triggerCondition": "被近战命中",
+      "description": "灼热体表反伤并降低敌攻速。",
+      "damageFormula": "反伤=基础攻击*0.3",
+      "skillBackground": "岩浆膜层可在接触时灼伤敌人。",
+      "effect": "反伤并降攻速1秒"
+    }
+  ],
+  "story": "岩浆怪是高韧性范围位，擅长近身反制与群体消耗。"
 }

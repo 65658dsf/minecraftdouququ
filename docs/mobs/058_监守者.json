@@ -1,73 +1,66 @@
 {
-    "id": "mob_058",
-    "name": "监守者",
-    "category": "敌对",
-    "baseStats": {
-        "health": 120,
+  "id": "mob_warden",
+  "name": "监守者",
+  "category": "敌对",
+  "baseStats": {
+    "health": 120,
+    "attack": 18.0,
+    "defense": 18,
+    "moveSpeed": 0.21
+  },
+  "starProgression": {
+    "maxStar": 3,
+    "starUpRule": "每击杀敌方阵营生物升1星",
+    "killRequiredPerStar": 1,
+    "growth": {
+      "healthPerStar": 0.17,
+      "attackPerStar": 0.12,
+      "skillPowerPerStar": 0.1
+    },
+    "starValues": [
+      {
+        "star": 1,
+        "health": 120.0,
         "attack": 18.0,
-        "moveSpeed": 0.21
+        "skillPowerMultiplier": 1.0
+      },
+      {
+        "star": 2,
+        "health": 140.4,
+        "attack": 20.2,
+        "skillPowerMultiplier": 1.1
+      },
+      {
+        "star": 3,
+        "health": 160.8,
+        "attack": 22.3,
+        "skillPowerMultiplier": 1.2
+      }
+    ]
+  },
+  "skills": [
+    {
+      "id": "sonic_boom",
+      "name": "音爆轰击",
+      "cooldown": 8,
+      "type": "主动",
+      "triggerCondition": "远端目标存在时",
+      "description": "隔空音爆直击敌方核心单位。",
+      "damageFormula": "基础攻击*1.32+6",
+      "skillBackground": "胸腔共振可产生毁灭性声波。",
+      "effect": "高伤并击退"
     },
-    "starProgression": {
-        "maxStar": 3,
-        "starUpRule": "每击杀敌方阵营生物升1星",
-        "killRequiredPerStar": 1,
-        "growth": {
-            "healthPerStar": 0.18,
-            "attackPerStar": 0.14,
-            "skillPowerPerStar": 0.12
-        },
-        "starValues": [
-            {
-                "star": 1,
-                "health": 120.0,
-                "attack": 18.0,
-                "skillPowerMultiplier": 1.0
-            },
-            {
-                "star": 2,
-                "health": 141.6,
-                "attack": 20.5,
-                "skillPowerMultiplier": 1.12
-            },
-            {
-                "star": 3,
-                "health": 163.2,
-                "attack": 23.0,
-                "skillPowerMultiplier": 1.24
-            }
-        ]
-    },
-    "skills": [
-        {
-            "name": "压制突进",
-            "type": "主动",
-            "cooldown": 7,
-            "triggerCondition": "接敌后首次近战命中",
-            "description": "监守者快速压近并补一段强化伤害。",
-            "damageFormula": "基础攻击*1.20+2",
-            "skillBackground": "监守者在长期生存中形成先手压制本能。",
-            "effect": "额外伤害并附带1秒减速"
-        },
-        {
-            "name": "应激反击",
-            "type": "被动",
-            "cooldown": 11,
-            "triggerCondition": "受到一次高伤害后",
-            "description": "监守者短暂提高减伤与移动速度。",
-            "damageFormula": "无直接伤害",
-            "skillBackground": "监守者会在危急时切换防守姿态稳住阵线。",
-            "effect": "减伤15%，移速+15%，持续2秒"
-        },
-        {
-            "name": "击杀增幅",
-            "type": "被动",
-            "cooldown": 0,
-            "triggerCondition": "击杀敌方阵营生物",
-            "description": "监守者完成击杀后获得短暂强化并升1星。",
-            "damageFormula": "攻击临时+10%，持续4秒",
-            "skillBackground": "监守者会在连胜中持续放大战斗优势。",
-            "effect": "临时攻击加成，触发升星"
-        }
-    ],
-    "story": "监守者在阵营战中负责抢节奏与滚优势，击杀即可升星。"
+    {
+      "id": "dark_fury",
+      "name": "黑暗狂怒",
+      "cooldown": 10,
+      "type": "被动",
+      "triggerCondition": "生命低于50%",
+      "description": "进入狂怒，攻防同步上升。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "受伤后会完全释放原始杀意。",
+      "effect": "攻击+15%防御+4持续2秒"
+    }
+  ],
+  "story": "监守者是顶级压场位，正面几乎不可硬拼。"
 }
