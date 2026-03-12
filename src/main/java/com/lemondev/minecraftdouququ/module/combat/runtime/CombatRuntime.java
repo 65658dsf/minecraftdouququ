@@ -16,7 +16,9 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -260,7 +262,7 @@ public final class CombatRuntime {
             }
             pursueEnemy(entry.entity(), enemy);
             if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % 10 == 0) {
-                float attackDamage = (float) entry.entity().getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
+                float attackDamage = (float) safeAttribute(entry.entity(), EntityAttributes.ATTACK_DAMAGE, 1.0D);
                 float finalDamage = attackDamage > 0 ? attackDamage : 1.0F;
                 if (enemy.getWorld() instanceof ServerWorld enemyWorld) {
                     boolean wasAlive = enemy.isAlive();
@@ -329,7 +331,7 @@ public final class CombatRuntime {
             return;
         }
         if (source instanceof MobEntity mobEntity) {
-            double moveSpeed = source.getAttributeValue(EntityAttributes.MOVEMENT_SPEED);
+            double moveSpeed = safeAttribute(source, EntityAttributes.MOVEMENT_SPEED, 0.25D);
             double navigationSpeed = moveSpeed > 0.0D ? Math.max(0.8D, Math.min(1.8D, moveSpeed * 2.2D)) : 1.0D;
             mobEntity.getNavigation().startMovingTo(enemy, navigationSpeed);
             return;
@@ -338,6 +340,14 @@ public final class CombatRuntime {
         Vec3d direction = offset.lengthSquared() > 1.0E-6D ? offset.normalize() : Vec3d.ZERO;
         source.setVelocity(source.getVelocity().multiply(0.6D).add(direction.multiply(0.12D)));
         source.velocityModified = true;
+    }
+
+    private double safeAttribute(LivingEntity entity, RegistryEntry<EntityAttribute> attribute, double fallback) {
+        var instance = entity.getAttributeInstance(attribute);
+        if (instance == null) {
+            return fallback;
+        }
+        return instance.getValue();
     }
 
     private Entity findEntity(MinecraftServer server, UUID uuid) {

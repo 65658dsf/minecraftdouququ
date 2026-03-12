@@ -19,8 +19,10 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
 public final class MobGrowthConfigService {
@@ -104,7 +106,7 @@ public final class MobGrowthConfigService {
         MobGrowthProfile profile = profiles.get(id);
         if (profile == null) {
             double health = entity.getMaxHealth();
-            double attack = Math.max(1.0D, entity.getAttributeValue(EntityAttributes.ATTACK_DAMAGE));
+            double attack = Math.max(1.0D, safeAttribute(entity, EntityAttributes.ATTACK_DAMAGE, 1.0D));
             GlobalConfig global = activeGlobal();
             return health * global.powerHealthWeight()
                     + attack * global.powerAttackWeight()
@@ -284,6 +286,14 @@ public final class MobGrowthConfigService {
             return fallback;
         }
         return obj.get(key).getAsDouble();
+    }
+
+    private double safeAttribute(LivingEntity entity, RegistryEntry<EntityAttribute> attribute, double fallback) {
+        var instance = entity.getAttributeInstance(attribute);
+        if (instance == null) {
+            return fallback;
+        }
+        return instance.getValue();
     }
 
     public record LoadReport(int loadedProfiles, int adminOverrides, boolean adminConfigEnabled) {
