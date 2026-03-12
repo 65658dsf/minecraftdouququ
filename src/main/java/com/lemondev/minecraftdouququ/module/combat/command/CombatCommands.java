@@ -23,7 +23,7 @@ public final class CombatCommands {
 
     private static void registerInternal(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess, CommandManager.RegistrationEnvironment environment) {
         dispatcher.register(CommandManager.literal("douququ")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(source -> source.getEntity() == null || source.getEntity() instanceof ServerPlayerEntity)
                 .then(CommandManager.literal("reset")
                         .executes(CombatCommands::resetSelf)
                         .then(CommandManager.argument("targets", EntityArgumentType.players())

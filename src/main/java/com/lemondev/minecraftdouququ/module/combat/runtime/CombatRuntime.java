@@ -78,9 +78,9 @@ public final class CombatRuntime {
             CombatNetworking.syncPlayerData(handler.player, data);
         });
         UseItemCallback.EVENT.register(this::onUseItem);
-        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onRightClickEntity(player, hand, entity));
-        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> onLeftClickBlock(player, hand));
-        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onLeftClickEntity(player, hand, entity));
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onRightClickEntity(player, world, hand, entity));
+        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> onLeftClickBlock(player, world, hand));
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onLeftClickEntity(player, world, hand, entity));
     }
 
     private ActionResult onUseItem(PlayerEntity player, net.minecraft.world.World world, Hand hand) {
@@ -99,8 +99,8 @@ public final class CombatRuntime {
         return ActionResult.SUCCESS;
     }
 
-    private ActionResult onRightClickEntity(PlayerEntity player, Hand hand, Entity entity) {
-        if (player.getWorld().isClient()) {
+    private ActionResult onRightClickEntity(PlayerEntity player, net.minecraft.world.World world, Hand hand, Entity entity) {
+        if (world.isClient()) {
             return ActionResult.PASS;
         }
         if (!isFactionBadge(player.getStackInHand(hand))) {
@@ -114,8 +114,8 @@ public final class CombatRuntime {
         return ActionResult.SUCCESS;
     }
 
-    private ActionResult onLeftClickEntity(PlayerEntity player, Hand hand, Entity entity) {
-        if (player.getWorld().isClient()) {
+    private ActionResult onLeftClickEntity(PlayerEntity player, net.minecraft.world.World world, Hand hand, Entity entity) {
+        if (world.isClient()) {
             return ActionResult.PASS;
         }
         if (!isFactionBadge(player.getStackInHand(hand))) {
@@ -126,8 +126,8 @@ public final class CombatRuntime {
         return ActionResult.SUCCESS;
     }
 
-    private ActionResult onLeftClickBlock(PlayerEntity player, Hand hand) {
-        if (player.getWorld().isClient()) {
+    private ActionResult onLeftClickBlock(PlayerEntity player, net.minecraft.world.World world, Hand hand) {
+        if (world.isClient()) {
             return ActionResult.PASS;
         }
         if (!isFactionBadge(player.getStackInHand(hand))) {
@@ -142,7 +142,7 @@ public final class CombatRuntime {
     }
 
     public void startDuel(ServerPlayerEntity starter) {
-        DuelSnapshot snapshot = duelSnapshot(starter.getServer());
+        DuelSnapshot snapshot = duelSnapshot(((ServerWorld) starter.getEntityWorld()).getServer());
         if (snapshot.redAlive() == 0 && snapshot.blueAlive() == 0) {
             starter.sendMessage(Text.literal("当前没有已标记阵营的生物").formatted(Formatting.RED), true);
             return;
@@ -191,7 +191,7 @@ public final class CombatRuntime {
                 + " P" + String.format(Locale.ROOT, "%.0f", power);
         entity.setCustomName(Text.literal(display).formatted(faction.color()));
         entity.setCustomNameVisible(true);
-        if (entity.getWorld() instanceof ServerWorld serverWorld) {
+        if (entity.getEntityWorld() instanceof ServerWorld serverWorld) {
             double indicatorX = entity.getX();
             double indicatorY = entity.getY() + entity.getHeight() + 0.28D;
             double indicatorZ = entity.getZ();
@@ -206,7 +206,7 @@ public final class CombatRuntime {
     private void clearAllFactions(ServerPlayerEntity operator) {
         int cleared = 0;
         for (UUID entityUuid : dataStore.allEntityFactions().keySet()) {
-            Entity entity = findEntity(operator.getServer(), entityUuid);
+            Entity entity = findEntity(((ServerWorld) operator.getEntityWorld()).getServer(), entityUuid);
             if (entity instanceof LivingEntity living) {
                 clearFactionVisual(living);
                 cleared++;
@@ -223,7 +223,7 @@ public final class CombatRuntime {
     private void clearFactionVisual(LivingEntity entity) {
         entity.setCustomName(null);
         entity.setCustomNameVisible(false);
-        if (entity.getWorld() instanceof ServerWorld serverWorld) {
+        if (entity.getEntityWorld() instanceof ServerWorld serverWorld) {
             serverWorld.spawnParticles(ParticleTypes.CLOUD, entity.getX(), entity.getBodyY(0.5D), entity.getZ(), 10, 0.2D, 0.2D, 0.2D, 0.02D);
         }
     }
@@ -264,7 +264,7 @@ public final class CombatRuntime {
             if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % 10 == 0) {
                 float attackDamage = (float) safeAttribute(entry.entity(), EntityAttributes.ATTACK_DAMAGE, 1.0D);
                 float finalDamage = attackDamage > 0 ? attackDamage : 1.0F;
-                if (enemy.getWorld() instanceof ServerWorld enemyWorld) {
+                if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
                     boolean wasAlive = enemy.isAlive();
                     enemy.damage(enemyWorld, entry.entity().getDamageSources().mobAttack(entry.entity()), finalDamage);
                     if (wasAlive && !enemy.isAlive()) {
@@ -310,7 +310,7 @@ public final class CombatRuntime {
             if (entry.entity() == source || entry.faction() == sourceFaction) {
                 continue;
             }
-            if (entry.entity().getWorld() != source.getWorld()) {
+            if (entry.entity().getEntityWorld() != source.getEntityWorld()) {
                 continue;
             }
             double distance = source.squaredDistanceTo(entry.entity());
@@ -323,7 +323,7 @@ public final class CombatRuntime {
     }
 
     private void pursueEnemy(LivingEntity source, LivingEntity enemy) {
-        if (source.getWorld() != enemy.getWorld()) {
+        if (source.getEntityWorld() != enemy.getEntityWorld()) {
             return;
         }
         double distanceSquared = source.squaredDistanceTo(enemy);
@@ -336,10 +336,9 @@ public final class CombatRuntime {
             mobEntity.getNavigation().startMovingTo(enemy, navigationSpeed);
             return;
         }
-        Vec3d offset = enemy.getPos().subtract(source.getPos());
+        Vec3d offset = new Vec3d(enemy.getX() - source.getX(), enemy.getY() - source.getY(), enemy.getZ() - source.getZ());
         Vec3d direction = offset.lengthSquared() > 1.0E-6D ? offset.normalize() : Vec3d.ZERO;
         source.setVelocity(source.getVelocity().multiply(0.6D).add(direction.multiply(0.12D)));
-        source.velocityModified = true;
     }
 
     private double safeAttribute(LivingEntity entity, RegistryEntry<EntityAttribute> attribute, double fallback) {
