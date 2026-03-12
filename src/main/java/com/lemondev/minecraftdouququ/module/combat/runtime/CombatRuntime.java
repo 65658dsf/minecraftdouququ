@@ -7,6 +7,7 @@ import com.lemondev.minecraftdouququ.module.combat.data.PlayerCombatData;
 import com.lemondev.minecraftdouququ.module.combat.faction.Faction;
 import com.lemondev.minecraftdouququ.module.combat.item.CombatItems;
 import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
+import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -46,6 +47,7 @@ public final class CombatRuntime {
 
     private final CombatDataStore dataStore = new CombatDataStore();
     private final MobGrowthConfigService growthConfigService = MobGrowthConfigService.get();
+    private final SkillRegistry skillRegistry = SkillRegistry.get();
     private String lastWinnerFactionId;
     private boolean duelStarted;
     private int previousRedAlive;
@@ -61,6 +63,7 @@ public final class CombatRuntime {
     public void initialize() {
         CombatItems.initialize();
         CombatNetworking.registerServer();
+        skillRegistry.initialize();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             dataStore.init(server);
             growthConfigService.initialize();
@@ -251,8 +254,12 @@ public final class CombatRuntime {
         for (UUID uuid : stale) {
             dataStore.removeEntityFaction(uuid);
         }
+        skillRegistry.tickGlobal(server);
         for (FactionEntity entry : active.values()) {
             applyFactionVisual(entry.entity(), entry.faction());
+            List<LivingEntity> nearbyAllies = collectNearbyAllies(entry.entity(), entry.faction(), active.values());
+            List<LivingEntity> nearbyEnemies = collectNearbyEnemies(entry.entity(), entry.faction(), active.values());
+            skillRegistry.tickAutoSkills(server, entry.entity(), entry.faction(), nearbyAllies, nearbyEnemies);
             LivingEntity enemy = findNearestEnemy(entry.entity(), entry.faction(), active.values());
             if (enemy == null) {
                 continue;
@@ -265,6 +272,11 @@ public final class CombatRuntime {
                 float attackDamage = (float) safeAttribute(entry.entity(), EntityAttributes.ATTACK_DAMAGE, 1.0D);
                 float finalDamage = attackDamage > 0 ? attackDamage : 1.0F;
                 if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
+                    Faction enemyFaction = active.get(enemy.getUuid()) != null ? active.get(enemy.getUuid()).faction() : entry.faction();
+                    List<LivingEntity> enemyAllies = collectNearbyAllies(enemy, enemyFaction, active.values());
+                    if (skillRegistry.beforePhysicalDamage(server, enemy, entry.entity(), finalDamage, enemyAllies)) {
+                        continue;
+                    }
                     boolean wasAlive = enemy.isAlive();
                     enemy.damage(enemyWorld, entry.entity().getDamageSources().mobAttack(entry.entity()), finalDamage);
                     if (wasAlive && !enemy.isAlive()) {
@@ -320,6 +332,41 @@ public final class CombatRuntime {
             }
         }
         return nearest;
+    }
+
+    private List<LivingEntity> collectNearbyAllies(LivingEntity source, Faction sourceFaction, Iterable<FactionEntity> entries) {
+        List<LivingEntity> allies = new ArrayList<>();
+        allies.add(source);
+        for (FactionEntity entry : entries) {
+            if (entry.faction() != sourceFaction || entry.entity() == source) {
+                continue;
+            }
+            if (entry.entity().getEntityWorld() != source.getEntityWorld()) {
+                continue;
+            }
+            if (source.squaredDistanceTo(entry.entity()) > DUEL_TARGET_RANGE * DUEL_TARGET_RANGE) {
+                continue;
+            }
+            allies.add(entry.entity());
+        }
+        return allies;
+    }
+
+    private List<LivingEntity> collectNearbyEnemies(LivingEntity source, Faction sourceFaction, Iterable<FactionEntity> entries) {
+        List<LivingEntity> enemies = new ArrayList<>();
+        for (FactionEntity entry : entries) {
+            if (entry.faction() == sourceFaction || entry.entity() == source) {
+                continue;
+            }
+            if (entry.entity().getEntityWorld() != source.getEntityWorld()) {
+                continue;
+            }
+            if (source.squaredDistanceTo(entry.entity()) > DUEL_TARGET_RANGE * DUEL_TARGET_RANGE) {
+                continue;
+            }
+            enemies.add(entry.entity());
+        }
+        return enemies;
     }
 
     private void pursueEnemy(LivingEntity source, LivingEntity enemy) {
@@ -392,7 +439,27 @@ public final class CombatRuntime {
         if (killerState.star() > before) {
             Text text = Text.literal(killer.getType().getName().getString() + " 升至 ★" + killerState.star()).formatted(Formatting.GOLD);
             server.getPlayerManager().broadcast(text, false);
+            dataStore.getEntityFaction(killer.getUuid()).ifPresent(factionId -> {
+                Faction faction = Faction.fromId(factionId);
+                List<LivingEntity> allies = collectFactionMembers(server, faction);
+                List<LivingEntity> enemies = collectFactionMembers(server, faction == Faction.RED ? Faction.BLUE : Faction.RED);
+                skillRegistry.onStarUp(server, killer, faction, allies, enemies);
+            });
         }
+    }
+
+    private List<LivingEntity> collectFactionMembers(MinecraftServer server, Faction faction) {
+        List<LivingEntity> members = new ArrayList<>();
+        for (Map.Entry<UUID, String> entry : dataStore.allEntityFactions().entrySet()) {
+            if (Faction.fromId(entry.getValue()) != faction) {
+                continue;
+            }
+            Entity entity = findEntity(server, entry.getKey());
+            if (entity instanceof LivingEntity living && living.isAlive()) {
+                members.add(living);
+            }
+        }
+        return members;
     }
 
     private void refreshFactionEntities(MinecraftServer server) {
