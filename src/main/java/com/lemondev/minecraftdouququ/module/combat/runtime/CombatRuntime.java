@@ -46,6 +46,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+@SuppressWarnings("null")
 public final class CombatRuntime {
     private static final String DRAW_RESULT_ID = "draw";
     private static final double DUEL_TARGET_RANGE = 20.0D;
@@ -413,6 +414,7 @@ public final class CombatRuntime {
             dataStore.removeEntityFaction(uuid);
         }
         for (FactionEntity entry : active.values()) {
+            clearFriendlyAggro(entry.entity());
             applyFactionVisual(entry.entity(), entry.faction());
             List<LivingEntity> nearbyAllies = collectNearbyAllies(entry.entity(), entry.faction(), active.values());
             List<LivingEntity> nearbyEnemies = collectNearbyEnemies(entry.entity(), entry.faction(), active.values());
@@ -430,6 +432,7 @@ public final class CombatRuntime {
             }
             LivingEntity enemy = findNearestEnemy(entry.entity(), entry.faction(), active.values());
             if (enemy == null) {
+                clearCombatTarget(entry.entity());
                 continue;
             }
             if (isFeared(entry.entity())) {
@@ -544,6 +547,33 @@ public final class CombatRuntime {
             enemies.add(entry.entity());
         }
         return enemies;
+    }
+
+    private void clearFriendlyAggro(LivingEntity source) {
+        if (!(source instanceof MobEntity mobEntity)) {
+            return;
+        }
+        LivingEntity target = mobEntity.getTarget();
+        if (target == null) {
+            return;
+        }
+        String sourceFaction = dataStore.getEntityFaction(source.getUuid()).orElse(null);
+        String targetFaction = dataStore.getEntityFaction(target.getUuid()).orElse(null);
+        if (sourceFaction == null || targetFaction == null) {
+            return;
+        }
+        if (!sourceFaction.equals(targetFaction)) {
+            return;
+        }
+        clearCombatTarget(source);
+    }
+
+    private void clearCombatTarget(LivingEntity source) {
+        if (!(source instanceof MobEntity mobEntity)) {
+            return;
+        }
+        mobEntity.setTarget(null);
+        mobEntity.getNavigation().stop();
     }
 
     private void pursueEnemy(LivingEntity source, LivingEntity enemy) {

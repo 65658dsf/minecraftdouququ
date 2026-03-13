@@ -12,6 +12,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
 
+@SuppressWarnings("unused")
 public final class armadillo implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "滚壳撞击";
     private static final String PASSIVE_ONE_NAME = "鳞甲";

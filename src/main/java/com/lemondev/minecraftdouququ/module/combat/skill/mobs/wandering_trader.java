@@ -17,13 +17,13 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
+@SuppressWarnings("unused")
 public final class wandering_trader implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "隐身药水";
     private static final String PASSIVE_TWO_NAME = "绝版好货";
     private static final int ACTIVE_COOLDOWN_TICKS = 15 * 20;
     private static final int TOTEM_SECONDS = 5;
     private final SkillCommonFunctions commonFunctions;
-    private final Map<UUID, Long> nextCastTick = new HashMap<>();
     private final Map<UUID, Long> nextInvisTick = new HashMap<>();
     private final Map<UUID, Long> totemUntil = new HashMap<>();
     private final Map<UUID, Boolean> summoned = new HashMap<>();
@@ -89,7 +89,7 @@ public final class wandering_trader implements mob_skill_unit {
             nextInvisTick.put(target.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);
             mob_skill_utils.broadcast(server, target, ACTIVE_SKILL_NAME, Formatting.AQUA);
             if (target.getRandom().nextDouble() < 0.4D) {
-                if (target.getEntityWorld() instanceof ServerWorld world) {
+                if (target.getEntityWorld() instanceof ServerWorld) {
                     return true;
                 }
             }

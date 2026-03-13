@@ -1,6 +1,8 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
     "java.compile.nullAnalysis.mode": "automatic",
+    "java.debug.settings.hotCodeReplace": "auto",
+    "java.autobuild.enabled": true,
     "terminal.integrated.env.windows": { "PYTHONIOENCODING": "utf8" },
     "files.encoding": "utf8"
 }

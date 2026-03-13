@@ -13,7 +13,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
 public final class tadpole implements mob_skill_unit {
-    private static final String PASSIVE_ACTIVE_NAME = "慌张游动";
     private static final String PASSIVE_STARUP_NAME = "变态发育";
     private static final double DODGE_CHANCE = 0.2D;
     private final Map<UUID, Boolean> upgraded = new ConcurrentHashMap<>();

@@ -2,7 +2,6 @@ package com.lemondev.minecraftdouququ.module.combat.skill.mobs;
 
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.LivingEntity;
@@ -17,7 +16,6 @@ import net.minecraft.util.Formatting;
 
 public final class pig {
     private static final String ACTIVE_SKILL_NAME = "冲撞拱泥";
-    private static final String PASSIVE_REDUCTION_NAME = "厚皮脂肪";
     private static final String PASSIVE_STARUP_NAME = "饱食成长";
     private final SkillCommonFunctions commonFunctions;
     private final Map<UUID, Long> nextCastTick = new HashMap<>();

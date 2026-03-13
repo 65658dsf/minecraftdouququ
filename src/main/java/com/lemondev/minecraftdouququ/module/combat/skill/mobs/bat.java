@@ -11,6 +11,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
+@SuppressWarnings("unused")
 public final class bat implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "声波定位";
     private static final String PASSIVE_TWO_NAME = "惊扰群飞";

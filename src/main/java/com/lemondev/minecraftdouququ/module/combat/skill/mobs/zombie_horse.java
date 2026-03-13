@@ -17,6 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
+@SuppressWarnings("unused")
 public final class zombie_horse implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "亡骸冲撞";
     private static final String PASSIVE_TWO_NAME = "尸群呼唤";
@@ -40,7 +41,7 @@ public final class zombie_horse implements mob_skill_unit {
         }
         for (int i = summoned.size() - 1; i >= 0; i--) {
             SummonInfo info = summoned.get(i);
-            if (!(caster.getEntityWorld() instanceof ServerWorld world) || currentTick > info.expireTick()) {
+            if (!(caster.getEntityWorld() instanceof ServerWorld) || currentTick > info.expireTick()) {
                 if (worldEntity(caster, info.zombieUuid()) instanceof ZombieEntity zombie) {
                     zombie.discard();
                 }

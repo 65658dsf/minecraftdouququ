@@ -20,6 +20,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
+@SuppressWarnings("unused")
 public final class skeleton_horse implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "雷击陷阱";
     private static final String PASSIVE_TWO_NAME = "四骑士降临";

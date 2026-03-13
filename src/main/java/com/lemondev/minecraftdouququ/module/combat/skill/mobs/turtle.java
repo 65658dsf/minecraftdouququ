@@ -12,6 +12,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
+@SuppressWarnings("unused")
 public final class turtle implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "缩壳防御";
     private static final String PASSIVE_TWO_NAME = "长者赐福";

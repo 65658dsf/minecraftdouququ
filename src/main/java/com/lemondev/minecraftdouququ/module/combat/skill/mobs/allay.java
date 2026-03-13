@@ -15,6 +15,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
+@SuppressWarnings("unused")
 public final class allay implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "物品递送";
     private static final String PASSIVE_TWO_NAME = "复制分身";

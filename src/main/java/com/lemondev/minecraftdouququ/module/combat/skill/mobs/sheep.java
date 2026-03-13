@@ -14,7 +14,6 @@ import net.minecraft.util.Formatting;
 
 public final class sheep {
     private static final String ACTIVE_SKILL_NAME = "羊毛护盾";
-    private static final String PASSIVE_HIT_NAME = "静电绒毛";
     private static final String PASSIVE_STARUP_NAME = "彩虹变色";
     private final SkillCommonFunctions commonFunctions;
     private final Map<UUID, Long> nextCastTick = new HashMap<>();

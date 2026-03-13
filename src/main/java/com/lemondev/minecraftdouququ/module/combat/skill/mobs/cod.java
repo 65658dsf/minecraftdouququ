@@ -13,6 +13,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
+@SuppressWarnings("unused")
 public final class cod implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "平凡之击";
     private static final String PASSIVE_TWO_NAME = "量大管饱";

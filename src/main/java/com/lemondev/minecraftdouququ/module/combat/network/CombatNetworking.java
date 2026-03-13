@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.hit.HitResult;
 
+@SuppressWarnings("null")
 public final class CombatNetworking {
     private CombatNetworking() {
     }

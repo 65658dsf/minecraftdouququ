@@ -108,6 +108,7 @@ public final class CombatDataStore {
         dirty = true;
     }
 
+    @SuppressWarnings("null")
     private void load() {
         playerData.clear();
         entityFactions.clear();

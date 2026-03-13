@@ -9,6 +9,7 @@ public final class ModuleRegistry {
     private ModuleRegistry() {
     }
 
+    @SuppressWarnings("null")
     public static List<ModModule> createDefaultModules() {
         return List.of(
                 new CombatModule(),

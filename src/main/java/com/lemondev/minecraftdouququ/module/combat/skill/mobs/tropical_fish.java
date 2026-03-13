@@ -13,6 +13,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
+@SuppressWarnings("unused")
 public final class tropical_fish implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "色彩斑斓";
     private static final String PASSIVE_TWO_NAME = "珊瑚共生";
