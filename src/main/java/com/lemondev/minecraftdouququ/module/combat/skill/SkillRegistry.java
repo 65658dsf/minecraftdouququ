@@ -28,7 +28,7 @@ public final class SkillRegistry {
     }
 
     public void tickGlobal(MinecraftServer server) {
-        mobSkillExecutor.tickGlobal(server.getTicks());
+        mobSkillExecutor.tickGlobal(server, server.getTicks());
     }
 
     public void tickAutoSkills(MinecraftServer server, LivingEntity entity, Faction faction, List<LivingEntity> allies, List<LivingEntity> enemies) {

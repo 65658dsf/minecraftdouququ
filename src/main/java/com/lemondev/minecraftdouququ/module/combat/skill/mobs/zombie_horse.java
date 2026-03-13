@@ -5,23 +5,28 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
 public final class zombie_horse implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "亡骸冲撞";
-    private static final String ACTIVE_EFFECT = "冲撞路径上的敌人，并施加中毒效果（每秒造成攻击力30%的伤害），持续4秒";
-    private static final int ACTIVE_COOLDOWN_SECONDS = 8;
-    private static final String PASSIVE_ONE_NAME = "死而不僵";
-    private static final String PASSIVE_ONE_TRIGGER = "未受击时";
-    private static final String PASSIVE_ONE_EFFECT = "若3秒内未受到伤害，每秒回复2%最大生命值";
     private static final String PASSIVE_TWO_NAME = "尸群呼唤";
-    private static final String PASSIVE_TWO_TRIGGER = "升星时";
-    private static final String PASSIVE_TWO_EFFECT = "召唤2只弱化的僵尸（拥有本体30%属性）协助战斗，持续10秒";
+    private static final int ACTIVE_COOLDOWN_TICKS = 8 * 20;
+    private static final int PASSIVE_WAIT_TICKS = 3 * 20;
+    private static final int SUMMON_LIFETIME_TICKS = 10 * 20;
     private final SkillCommonFunctions commonFunctions;
     private final Map<UUID, Long> nextCastTick = new HashMap<>();
-    private final Map<UUID, Integer> lifeGuardUsed = new HashMap<>();
+    private final Map<UUID, Long> lastDamageTick = new HashMap<>();
+    private final List<SummonInfo> summoned = new java.util.ArrayList<>();
 
     public zombie_horse(SkillCommonFunctions commonFunctions) {
         this.commonFunctions = commonFunctions;
@@ -29,8 +34,18 @@ public final class zombie_horse implements mob_skill_unit {
 
     @Override
     public void tickPassive(LivingEntity caster, long currentTick) {
-        if (PASSIVE_ONE_EFFECT.contains("免疫") || PASSIVE_ONE_EFFECT.contains("Debuff")) {
-            mob_skill_utils.clearNegative(caster);
+        long last = lastDamageTick.getOrDefault(caster.getUuid(), Long.MIN_VALUE);
+        if (currentTick - last >= PASSIVE_WAIT_TICKS) {
+            caster.heal(caster.getMaxHealth() * 0.02F / 20.0F);
+        }
+        for (int i = summoned.size() - 1; i >= 0; i--) {
+            SummonInfo info = summoned.get(i);
+            if (!(caster.getEntityWorld() instanceof ServerWorld world) || currentTick > info.expireTick()) {
+                if (worldEntity(caster, info.zombieUuid()) instanceof ZombieEntity zombie) {
+                    zombie.discard();
+                }
+                summoned.remove(i);
+            }
         }
     }
 
@@ -41,70 +56,75 @@ public final class zombie_horse implements mob_skill_unit {
             return false;
         }
         LivingEntity enemy = mob_skill_utils.findNearestEnemy(caster, enemies);
-        boolean applied = mob_skill_utils.applyEffectText(commonFunctions, caster, allies, enemy, ACTIVE_EFFECT, currentTick);
-        if (!applied) {
+        if (enemy == null) {
             return false;
         }
-        nextCastTick.put(caster.getUuid(), currentTick + (long) Math.max(1, ACTIVE_COOLDOWN_SECONDS) * 20L);
+        Vec3d knock = new Vec3d(enemy.getX() - caster.getX(), 0.0D, enemy.getZ() - caster.getZ()).normalize().multiply(1.0D);
+        enemy.setVelocity(enemy.getVelocity().add(knock.x, 0.2D, knock.z));
+        var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
+        float base = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
+        if (enemy.getEntityWorld() instanceof ServerWorld world) {
+            enemy.damage(world, caster.getDamageSources().mobAttack(caster), base * 1.2F);
+        }
+        enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 4 * 20, 0));
+        nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);
         mob_skill_utils.broadcast(server, caster, ACTIVE_SKILL_NAME, Formatting.AQUA);
         return true;
     }
 
     @Override
     public boolean beforePhysicalDamage(MinecraftServer server, LivingEntity target, LivingEntity attacker, float incomingDamage, List<LivingEntity> allies, long currentTick) {
-        if (PASSIVE_ONE_TRIGGER.contains("常驻") && PASSIVE_ONE_EFFECT.contains("伤害降低")) {
-            if (target.getEntityWorld() instanceof net.minecraft.server.world.ServerWorld world) {
-                double p = mob_skill_utils.extractPercent(PASSIVE_ONE_EFFECT, 15.0D) / 100.0D;
-                float reduced = Math.max(0.0F, incomingDamage * (float) (1.0D - p));
-                if (reduced > 0.0F) {
-                    target.damage(world, attacker.getDamageSources().mobAttack(attacker), reduced);
-                }
-                mob_skill_utils.broadcast(server, target, PASSIVE_ONE_NAME, Formatting.YELLOW);
-                return true;
-            }
-        }
-        if (PASSIVE_ONE_TRIGGER.contains("受击") || PASSIVE_ONE_TRIGGER.contains("移动时") || PASSIVE_ONE_TRIGGER.contains("生命低于") || PASSIVE_ONE_TRIGGER.contains("未攻击") || PASSIVE_ONE_TRIGGER.contains("未受击")) {
-            double chance = mob_skill_utils.extractPercent(PASSIVE_ONE_EFFECT, 20.0D) / 100.0D;
-            if (target.getRandom().nextDouble() < chance) {
-                mob_skill_utils.applyEffectText(commonFunctions, target, allies, attacker, PASSIVE_ONE_EFFECT, currentTick);
-                mob_skill_utils.broadcast(server, target, PASSIVE_ONE_NAME, Formatting.YELLOW);
-                if (PASSIVE_ONE_EFFECT.contains("闪避率") || PASSIVE_ONE_EFFECT.contains("不可选中") || PASSIVE_ONE_EFFECT.contains("隐身") || PASSIVE_ONE_EFFECT.contains("抵挡")) {
-                    return true;
-                }
-            }
-        }
-        if (PASSIVE_ONE_TRIGGER.contains("致死") || PASSIVE_ONE_EFFECT.contains("抵挡致死伤害")) {
-            if (target.getHealth() <= incomingDamage) {
-                int maxCount = (int) Math.max(1.0D, mob_skill_utils.extractNumber(PASSIVE_ONE_EFFECT, 1.0D));
-                int used = lifeGuardUsed.getOrDefault(target.getUuid(), 0);
-                if (used < maxCount) {
-                    lifeGuardUsed.put(target.getUuid(), used + 1);
-                    target.setHealth(Math.max(1.0F, target.getMaxHealth() * 0.3F));
-                    mob_skill_utils.broadcast(server, target, PASSIVE_ONE_NAME, Formatting.GOLD);
-                    return true;
-                }
-            }
-        }
+        lastDamageTick.put(target.getUuid(), currentTick);
         return false;
     }
 
     @Override
     public boolean onStarUp(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, List<LivingEntity> enemies, long currentTick) {
-        LivingEntity enemy = mob_skill_utils.findNearestEnemy(caster, enemies);
-        boolean applied = mob_skill_utils.applyEffectText(commonFunctions, caster, allies, enemy, PASSIVE_TWO_EFFECT, currentTick);
-        if (!applied) {
+        if (!(caster.getEntityWorld() instanceof ServerWorld world)) {
+            return false;
+        }
+        int created = 0;
+        for (int i = 0; i < 2; i++) {
+            ZombieEntity zombie = EntityType.ZOMBIE.create(world, SpawnReason.EVENT);
+            if (zombie == null) {
+                continue;
+            }
+            Vec3d offset = new Vec3d((i == 0 ? 1 : -1) * 1.2D, 0.0D, 0.8D);
+            zombie.refreshPositionAndAngles(caster.getX() + offset.x, caster.getY(), caster.getZ() + offset.z, caster.getYaw(), 0.0F);
+            var hp = zombie.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+            var atk = zombie.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
+            var speed = zombie.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
+            if (hp != null) {
+                hp.setBaseValue(caster.getMaxHealth() * 0.3D);
+            }
+            if (atk != null) {
+                var casterAtk = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
+                atk.setBaseValue((casterAtk != null ? casterAtk.getValue() : 1.0D) * 0.3D);
+            }
+            if (speed != null) {
+                speed.setBaseValue(Math.max(0.2D, speed.getBaseValue()));
+            }
+            zombie.setHealth((float) (hp != null ? hp.getBaseValue() : 6.0D));
+            world.spawnEntity(zombie);
+            long expireTick = currentTick + SUMMON_LIFETIME_TICKS;
+            summoned.add(new SummonInfo(zombie.getUuid(), expireTick));
+            summon_tracker.register(caster, zombie, expireTick, PASSIVE_TWO_NAME);
+            created++;
+        }
+        if (created == 0) {
             return false;
         }
         mob_skill_utils.broadcast(server, caster, PASSIVE_TWO_NAME, Formatting.LIGHT_PURPLE);
         return true;
     }
 
-    @Override
-    public void onAllySkillCast(MinecraftServer server, LivingEntity allyCaster, LivingEntity allyTarget, List<LivingEntity> allies, long currentTick) {
-        if (!PASSIVE_ONE_TRIGGER.contains("友军释放技能时")) {
-            return;
+    private net.minecraft.entity.Entity worldEntity(LivingEntity caster, UUID uuid) {
+        if (!(caster.getEntityWorld() instanceof ServerWorld world)) {
+            return null;
         }
-        mob_skill_utils.applyEffectText(commonFunctions, allyCaster, allies, allyTarget, PASSIVE_ONE_EFFECT, currentTick);
-        mob_skill_utils.broadcast(server, allyCaster, PASSIVE_ONE_NAME, Formatting.BLUE);
+        return world.getEntity(uuid);
+    }
+
+    private record SummonInfo(UUID zombieUuid, long expireTick) {
     }
 }

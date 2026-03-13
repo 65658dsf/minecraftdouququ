@@ -2,7 +2,10 @@ package com.lemondev.minecraftdouququ.module.combat.skill.mobs;
 
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.entity.LivingEntity;
@@ -20,6 +23,7 @@ public final class mob_skill_utils {
     private static final Pattern PERCENT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)%");
     private static final Pattern SECOND_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)秒");
     private static final Pattern NUMBER_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)");
+    private static final Map<UUID, Long> LAST_BROADCAST_TICK = new ConcurrentHashMap<>();
     private static final Set<RegistryEntry<StatusEffect>> NEGATIVE_EFFECTS = Set.of(
             StatusEffects.SLOWNESS,
             StatusEffects.MINING_FATIGUE,
@@ -41,8 +45,13 @@ public final class mob_skill_utils {
         if (passiveContext) {
             return;
         }
+        LAST_BROADCAST_TICK.put(caster.getUuid(), caster.getEntityWorld().getTime());
         String casterName = caster.getType().getName().getString();
         server.getPlayerManager().broadcast(Text.literal(casterName + " 释放了技能【" + skillName + "】").formatted(color), false);
+    }
+
+    public static boolean hasBroadcastedOnTick(LivingEntity caster, long tick) {
+        return LAST_BROADCAST_TICK.getOrDefault(caster.getUuid(), Long.MIN_VALUE) == tick;
     }
 
     public static boolean clearNegative(LivingEntity entity) {

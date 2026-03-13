@@ -6,22 +6,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Formatting;
 
 public final class mule implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "耐力奔袭";
-    private static final String ACTIVE_EFFECT = "使自身和一名随机友军移动速度提升30%，持续4秒";
-    private static final int ACTIVE_COOLDOWN_SECONDS = 10;
-    private static final String PASSIVE_ONE_NAME = "混血体质";
-    private static final String PASSIVE_ONE_TRIGGER = "常驻";
-    private static final String PASSIVE_ONE_EFFECT = "基础生命值与防御力额外提升10%";
     private static final String PASSIVE_TWO_NAME = "全能运输";
-    private static final String PASSIVE_TWO_TRIGGER = "升星时";
-    private static final String PASSIVE_TWO_EFFECT = "为一名友军提供护盾，同时为另一名友军提供攻击力加成，持续6秒";
+    private static final int ACTIVE_COOLDOWN_TICKS = 10 * 20;
+    private static final int ACTIVE_SECONDS = 4;
+    private static final int STARUP_SECONDS = 6;
     private final SkillCommonFunctions commonFunctions;
     private final Map<UUID, Long> nextCastTick = new HashMap<>();
-    private final Map<UUID, Integer> lifeGuardUsed = new HashMap<>();
+    private final Map<UUID, Boolean> baseApplied = new HashMap<>();
 
     public mule(SkillCommonFunctions commonFunctions) {
         this.commonFunctions = commonFunctions;
@@ -29,9 +28,15 @@ public final class mule implements mob_skill_unit {
 
     @Override
     public void tickPassive(LivingEntity caster, long currentTick) {
-        if (PASSIVE_ONE_EFFECT.contains("免疫") || PASSIVE_ONE_EFFECT.contains("Debuff")) {
-            mob_skill_utils.clearNegative(caster);
+        if (baseApplied.getOrDefault(caster.getUuid(), false)) {
+            return;
         }
+        var maxHealth = caster.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+        if (maxHealth != null) {
+            maxHealth.setBaseValue(maxHealth.getBaseValue() * 1.1D);
+        }
+        caster.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 0));
+        baseApplied.put(caster.getUuid(), true);
     }
 
     @Override
@@ -40,71 +45,50 @@ public final class mule implements mob_skill_unit {
         if (currentTick < next) {
             return false;
         }
-        LivingEntity enemy = mob_skill_utils.findNearestEnemy(caster, enemies);
-        boolean applied = mob_skill_utils.applyEffectText(commonFunctions, caster, allies, enemy, ACTIVE_EFFECT, currentTick);
-        if (!applied) {
+        LivingEntity ally = null;
+        for (LivingEntity member : allies) {
+            if (member.isAlive() && member != caster) {
+                ally = member;
+                break;
+            }
+        }
+        if (ally == null) {
             return false;
         }
-        nextCastTick.put(caster.getUuid(), currentTick + (long) Math.max(1, ACTIVE_COOLDOWN_SECONDS) * 20L);
+        caster.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, ACTIVE_SECONDS * 20, 1));
+        ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, ACTIVE_SECONDS * 20, 1));
+        nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);
         mob_skill_utils.broadcast(server, caster, ACTIVE_SKILL_NAME, Formatting.AQUA);
         return true;
     }
 
     @Override
     public boolean beforePhysicalDamage(MinecraftServer server, LivingEntity target, LivingEntity attacker, float incomingDamage, List<LivingEntity> allies, long currentTick) {
-        if (PASSIVE_ONE_TRIGGER.contains("常驻") && PASSIVE_ONE_EFFECT.contains("伤害降低")) {
-            if (target.getEntityWorld() instanceof net.minecraft.server.world.ServerWorld world) {
-                double p = mob_skill_utils.extractPercent(PASSIVE_ONE_EFFECT, 15.0D) / 100.0D;
-                float reduced = Math.max(0.0F, incomingDamage * (float) (1.0D - p));
-                if (reduced > 0.0F) {
-                    target.damage(world, attacker.getDamageSources().mobAttack(attacker), reduced);
-                }
-                mob_skill_utils.broadcast(server, target, PASSIVE_ONE_NAME, Formatting.YELLOW);
-                return true;
-            }
-        }
-        if (PASSIVE_ONE_TRIGGER.contains("受击") || PASSIVE_ONE_TRIGGER.contains("移动时") || PASSIVE_ONE_TRIGGER.contains("生命低于") || PASSIVE_ONE_TRIGGER.contains("未攻击") || PASSIVE_ONE_TRIGGER.contains("未受击")) {
-            double chance = mob_skill_utils.extractPercent(PASSIVE_ONE_EFFECT, 20.0D) / 100.0D;
-            if (target.getRandom().nextDouble() < chance) {
-                mob_skill_utils.applyEffectText(commonFunctions, target, allies, attacker, PASSIVE_ONE_EFFECT, currentTick);
-                mob_skill_utils.broadcast(server, target, PASSIVE_ONE_NAME, Formatting.YELLOW);
-                if (PASSIVE_ONE_EFFECT.contains("闪避率") || PASSIVE_ONE_EFFECT.contains("不可选中") || PASSIVE_ONE_EFFECT.contains("隐身") || PASSIVE_ONE_EFFECT.contains("抵挡")) {
-                    return true;
-                }
-            }
-        }
-        if (PASSIVE_ONE_TRIGGER.contains("致死") || PASSIVE_ONE_EFFECT.contains("抵挡致死伤害")) {
-            if (target.getHealth() <= incomingDamage) {
-                int maxCount = (int) Math.max(1.0D, mob_skill_utils.extractNumber(PASSIVE_ONE_EFFECT, 1.0D));
-                int used = lifeGuardUsed.getOrDefault(target.getUuid(), 0);
-                if (used < maxCount) {
-                    lifeGuardUsed.put(target.getUuid(), used + 1);
-                    target.setHealth(Math.max(1.0F, target.getMaxHealth() * 0.3F));
-                    mob_skill_utils.broadcast(server, target, PASSIVE_ONE_NAME, Formatting.GOLD);
-                    return true;
-                }
-            }
-        }
         return false;
     }
 
     @Override
     public boolean onStarUp(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, List<LivingEntity> enemies, long currentTick) {
-        LivingEntity enemy = mob_skill_utils.findNearestEnemy(caster, enemies);
-        boolean applied = mob_skill_utils.applyEffectText(commonFunctions, caster, allies, enemy, PASSIVE_TWO_EFFECT, currentTick);
-        if (!applied) {
+        LivingEntity shieldAlly = mob_skill_utils.findLowestHealth(allies);
+        LivingEntity attackAlly = null;
+        double highestAttack = Double.NEGATIVE_INFINITY;
+        for (LivingEntity ally : allies) {
+            if (!ally.isAlive() || ally == shieldAlly) {
+                continue;
+            }
+            var attackAttr = ally.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
+            double attack = attackAttr != null ? attackAttr.getValue() : 1.0D;
+            if (attack > highestAttack) {
+                highestAttack = attack;
+                attackAlly = ally;
+            }
+        }
+        if (shieldAlly == null || attackAlly == null) {
             return false;
         }
+        commonFunctions.applyTemporaryMaxHealthPercent(shieldAlly, 0.25D, STARUP_SECONDS, currentTick);
+        commonFunctions.applyAttackBuffPercent(attackAlly, 0.3D, STARUP_SECONDS, currentTick);
         mob_skill_utils.broadcast(server, caster, PASSIVE_TWO_NAME, Formatting.LIGHT_PURPLE);
         return true;
-    }
-
-    @Override
-    public void onAllySkillCast(MinecraftServer server, LivingEntity allyCaster, LivingEntity allyTarget, List<LivingEntity> allies, long currentTick) {
-        if (!PASSIVE_ONE_TRIGGER.contains("友军释放技能时")) {
-            return;
-        }
-        mob_skill_utils.applyEffectText(commonFunctions, allyCaster, allies, allyTarget, PASSIVE_ONE_EFFECT, currentTick);
-        mob_skill_utils.broadcast(server, allyCaster, PASSIVE_ONE_NAME, Formatting.BLUE);
     }
 }

@@ -78,8 +78,9 @@ public final class MobSkillExecutor {
         }
     }
 
-    public void tickGlobal(long currentTick) {
+    public void tickGlobal(MinecraftServer server, long currentTick) {
         commonFunctions.tick(currentTick);
+        summon_tracker.tick(server, currentTick);
     }
 
     public boolean tickActiveSkills(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, LivingEntity enemy, long currentTick) {
@@ -189,7 +190,11 @@ public final class MobSkillExecutor {
         }
         mob_skill_unit unit = mobUnits.get(casterId);
         if (unit != null) {
-            return unit.onStarUp(server, caster, allies, enemies, currentTick);
+            boolean casted = unit.onStarUp(server, caster, allies, enemies, currentTick);
+            if (casted && !mob_skill_utils.hasBroadcastedOnTick(caster, currentTick)) {
+                broadcastStarUpFromDefinition(server, caster);
+            }
+            return casted;
         }
         List<SkillDefinition> definitions = getSkills(caster);
         boolean casted = false;
@@ -205,6 +210,15 @@ public final class MobSkillExecutor {
             casted = true;
         }
         return casted;
+    }
+
+    private void broadcastStarUpFromDefinition(MinecraftServer server, LivingEntity caster) {
+        for (SkillDefinition definition : getSkills(caster)) {
+            if ("被动".equals(definition.type()) && definition.trigger().contains("升星时")) {
+                broadcast(server, caster, definition.name(), Formatting.LIGHT_PURPLE);
+                return;
+            }
+        }
     }
 
     public void onAllySkillCast(MinecraftServer server, LivingEntity allyCaster, LivingEntity allyTarget, List<LivingEntity> allies, long currentTick) {

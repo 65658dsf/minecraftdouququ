@@ -8,6 +8,7 @@ import com.lemondev.minecraftdouququ.module.combat.faction.Faction;
 import com.lemondev.minecraftdouququ.module.combat.item.CombatItems;
 import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
+import com.lemondev.minecraftdouququ.module.combat.skill.mobs.summon_tracker;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -45,6 +46,7 @@ public final class CombatRuntime {
     private static final String DRAW_RESULT_ID = "draw";
     private static final double DUEL_TARGET_RANGE = 20.0D;
     private static final double DUEL_MELEE_RANGE = 2.6D;
+    private static final double DUEL_MOVE_MULTIPLIER = 2.0D;
     private static final CombatRuntime INSTANCE = new CombatRuntime();
 
     private final CombatDataStore dataStore = new CombatDataStore();
@@ -189,13 +191,15 @@ public final class CombatRuntime {
         int star = dataStore.getEntityState(entity.getUuid()).map(MobCombatState::star).orElse(1);
         int killCount = dataStore.getEntityState(entity.getUuid()).map(MobCombatState::starKillCount).orElse(0);
         double power = growthConfigService.computeCombatPower(entity, star);
-        String display = entity.getType().getName().getString()
-                + " [" + healthText + "]"
-                + " ★" + star
-                + " K" + killCount
-                + " P" + String.format(Locale.ROOT, "%.0f", power);
-        entity.setCustomName(Text.literal(display).formatted(faction.color()));
-        entity.setCustomNameVisible(true);
+        if (!summon_tracker.isTracked(entity.getUuid())) {
+            String display = entity.getType().getName().getString()
+                    + " [" + healthText + "]"
+                    + " ★" + star
+                    + " K" + killCount
+                    + " P" + String.format(Locale.ROOT, "%.0f", power);
+            entity.setCustomName(Text.literal(display).formatted(faction.color()));
+            entity.setCustomNameVisible(true);
+        }
         if (entity.getEntityWorld() instanceof ServerWorld serverWorld) {
             double indicatorX = entity.getX();
             double indicatorY = entity.getY() + entity.getHeight() + 0.28D;
@@ -234,6 +238,7 @@ public final class CombatRuntime {
     }
 
     private void driveFactionDuel(MinecraftServer server) {
+        skillRegistry.tickGlobal(server);
         if (!duelStarted) {
             return;
         }
@@ -256,12 +261,22 @@ public final class CombatRuntime {
         for (UUID uuid : stale) {
             dataStore.removeEntityFaction(uuid);
         }
-        skillRegistry.tickGlobal(server);
         for (FactionEntity entry : active.values()) {
             applyFactionVisual(entry.entity(), entry.faction());
             List<LivingEntity> nearbyAllies = collectNearbyAllies(entry.entity(), entry.faction(), active.values());
             List<LivingEntity> nearbyEnemies = collectNearbyEnemies(entry.entity(), entry.faction(), active.values());
+            List<LivingEntity> skillKillWatch = new ArrayList<>();
+            for (LivingEntity enemy : nearbyEnemies) {
+                if (enemy.isAlive()) {
+                    skillKillWatch.add(enemy);
+                }
+            }
             skillRegistry.tickAutoSkills(server, entry.entity(), entry.faction(), nearbyAllies, nearbyEnemies);
+            for (LivingEntity enemy : skillKillWatch) {
+                if (!enemy.isAlive()) {
+                    onEntityKill(server, entry.entity(), enemy);
+                }
+            }
             LivingEntity enemy = findNearestEnemy(entry.entity(), entry.faction(), active.values());
             if (enemy == null) {
                 continue;
@@ -280,7 +295,11 @@ public final class CombatRuntime {
                 if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
                     Faction enemyFaction = active.get(enemy.getUuid()) != null ? active.get(enemy.getUuid()).faction() : entry.faction();
                     List<LivingEntity> enemyAllies = collectNearbyAllies(enemy, enemyFaction, active.values());
+                    boolean attackerAliveBefore = entry.entity().isAlive();
                     if (skillRegistry.beforePhysicalDamage(server, enemy, entry.entity(), finalDamage, enemyAllies)) {
+                        if (attackerAliveBefore && !entry.entity().isAlive()) {
+                            onEntityKill(server, enemy, entry.entity());
+                        }
                         continue;
                     }
                     boolean wasAlive = enemy.isAlive();
@@ -386,12 +405,13 @@ public final class CombatRuntime {
         if (source instanceof MobEntity mobEntity) {
             double moveSpeed = safeAttribute(source, EntityAttributes.MOVEMENT_SPEED, 0.25D);
             double navigationSpeed = moveSpeed > 0.0D ? Math.max(0.8D, Math.min(1.8D, moveSpeed * 2.2D)) : 1.0D;
+            navigationSpeed *= DUEL_MOVE_MULTIPLIER;
             mobEntity.getNavigation().startMovingTo(enemy, navigationSpeed);
             return;
         }
         Vec3d offset = new Vec3d(enemy.getX() - source.getX(), enemy.getY() - source.getY(), enemy.getZ() - source.getZ());
         Vec3d direction = offset.lengthSquared() > 1.0E-6D ? offset.normalize() : Vec3d.ZERO;
-        source.setVelocity(source.getVelocity().multiply(0.6D).add(direction.multiply(0.12D)));
+        source.setVelocity(source.getVelocity().multiply(0.6D).add(direction.multiply(0.12D * DUEL_MOVE_MULTIPLIER)));
     }
 
     private boolean isFeared(LivingEntity entity) {
@@ -412,11 +432,11 @@ public final class CombatRuntime {
             double fleeDistance = Math.max(6.0D, moveSpeed * 16.0D);
             double tx = source.getX() + direction.x * fleeDistance;
             double tz = source.getZ() + direction.z * fleeDistance;
-            mobEntity.getNavigation().startMovingTo(tx, source.getY(), tz, 1.25D);
+            mobEntity.getNavigation().startMovingTo(tx, source.getY(), tz, 1.25D * DUEL_MOVE_MULTIPLIER);
             mobEntity.setTarget(null);
             return;
         }
-        source.setVelocity(source.getVelocity().multiply(0.4D).add(direction.multiply(0.22D)));
+        source.setVelocity(source.getVelocity().multiply(0.4D).add(direction.multiply(0.22D * DUEL_MOVE_MULTIPLIER)));
     }
 
     private double safeAttribute(LivingEntity entity, RegistryEntry<EntityAttribute> attribute, double fallback) {
@@ -435,6 +455,24 @@ public final class CombatRuntime {
             }
         }
         return null;
+    }
+
+    public void bindSummonFaction(MinecraftServer server, LivingEntity owner, LivingEntity summon) {
+        String ownerFactionId = dataStore.getEntityFaction(owner.getUuid()).orElse(null);
+        if (ownerFactionId == null) {
+            return;
+        }
+        dataStore.setEntityFaction(summon.getUuid(), ownerFactionId);
+        MobCombatState state = dataStore.getOrCreateEntityState(summon.getUuid());
+        state.setStar(growthConfigService.clampStar(summon, state.star()));
+        growthConfigService.applyGrowthStats(summon, state.star());
+        applyFactionVisual(summon, Faction.fromId(ownerFactionId));
+        dataStore.markDirty();
+    }
+
+    public void unbindSummonFaction(UUID summonUuid) {
+        dataStore.removeEntityFaction(summonUuid);
+        dataStore.markDirty();
     }
 
     private void announceWinner(MinecraftServer server, int redAlive, int blueAlive) {
