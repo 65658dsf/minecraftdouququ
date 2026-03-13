@@ -45,7 +45,7 @@
       "cooldown": 8,
       "triggerCondition": "自动触发",
       "description": "向敌人发起冲锋，击退并打乱阵型。",
-      "damageFormula": "基础攻击*1.5",
+      "damageFormula": "星级*0.5*基础攻击*1.5",
       "skillBackground": "马在冲刺时具有极大的动能。",
       "effect": "冲向目标，造成伤害并将其击退3格"
     },

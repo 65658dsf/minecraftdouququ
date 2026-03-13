@@ -42,7 +42,7 @@ public final class camel implements mob_skill_unit {
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float damage = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
         if (enemy.getEntityWorld() instanceof ServerWorld world) {
-            enemy.damage(world, caster.getDamageSources().mobAttack(caster), damage * 1.4F);
+            enemy.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, damage * 1.4F));
         }
         enemy.setVelocity(enemy.getVelocity().add(dash.x * 0.7D, 0.2D, dash.z * 0.7D));
         nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);

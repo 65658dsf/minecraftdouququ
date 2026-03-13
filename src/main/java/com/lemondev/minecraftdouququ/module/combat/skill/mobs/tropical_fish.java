@@ -39,7 +39,7 @@ public final class tropical_fish implements mob_skill_unit {
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float damage = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D) * 0.4F;
         if (enemy.getEntityWorld() instanceof ServerWorld world) {
-            enemy.damage(world, caster.getDamageSources().mobAttack(caster), damage);
+            enemy.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, damage));
         }
         enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 2 * 20, 0));
         enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 2 * 20, 1));

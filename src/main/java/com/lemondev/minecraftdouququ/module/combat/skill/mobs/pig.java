@@ -40,7 +40,7 @@ public final class pig {
         }
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float base = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
-        enemy.damage(enemyWorld, caster.getDamageSources().mobAttack(caster), base * 1.5F);
+        enemy.damage(enemyWorld, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, base * 1.5F));
         enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 3 * 20, 0));
         nextCastTick.put(caster.getUuid(), currentTick + 10L * 20L);
         broadcast(server, caster, ACTIVE_SKILL_NAME, Formatting.AQUA);
@@ -53,7 +53,7 @@ public final class pig {
         }
         float reduced = Math.max(0.0F, incomingDamage * 0.85F);
         if (reduced > 0.0F) {
-            target.damage(world, attacker.getDamageSources().mobAttack(attacker), reduced);
+            target.damage(world, attacker.getDamageSources().mobAttack(attacker), mob_skill_utils.withStarCoefficient(attacker, reduced));
         }
         return true;
     }

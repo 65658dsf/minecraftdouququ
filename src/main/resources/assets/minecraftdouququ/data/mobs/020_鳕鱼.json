@@ -45,7 +45,7 @@
       "cooldown": 5,
       "triggerCondition": "自动触发",
       "description": "普普通通的撞击。",
-      "damageFormula": "基础攻击*1.1",
+      "damageFormula": "星级*0.5*基础攻击*1.1",
       "skillBackground": "鳕鱼是最常见的鱼类，没有什么特殊能力。",
       "effect": "对目标造成伤害并使其减速10%，持续2秒"
     },

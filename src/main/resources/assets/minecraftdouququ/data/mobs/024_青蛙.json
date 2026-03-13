@@ -45,7 +45,7 @@
       "cooldown": 8,
       "triggerCondition": "自动触发",
       "description": "弹射长舌，将远处的敌人拉向自己。",
-      "damageFormula": "基础攻击*1.2",
+      "damageFormula": "星级*0.5*基础攻击*1.2",
       "skillBackground": "青蛙捕食时会吐出长舌头将猎物卷入口中。",
       "effect": "将最远的一名敌人拉至身前，并造成伤害"
     },

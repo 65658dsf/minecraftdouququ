@@ -45,7 +45,7 @@
       "cooldown": 10,
       "triggerCondition": "自动触发",
       "description": "模仿周围怪物的叫声，混淆敌人。",
-      "damageFormula": "基础攻击*1.5",
+      "damageFormula": "星级*0.5*基础攻击*1.5",
       "skillBackground": "鹦鹉会模仿附近怪物的声音，有时可以用来预警。",
       "effect": "对随机敌人造成伤害，并使其混乱（随机攻击周围单位）1秒"
     },

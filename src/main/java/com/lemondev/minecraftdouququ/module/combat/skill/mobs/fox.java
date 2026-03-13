@@ -93,7 +93,7 @@ public final class fox implements mob_skill_unit {
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float baseDamage = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
         if (lowestEnemy.getEntityWorld() instanceof ServerWorld world) {
-            lowestEnemy.damage(world, caster.getDamageSources().mobAttack(caster), baseDamage * 3.0F);
+            lowestEnemy.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, baseDamage * 3.0F));
         }
         lowestEnemy.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, STARUP_ROOT_TICKS, 10));
         mob_skill_utils.broadcast(server, caster, PASSIVE_TWO_NAME, Formatting.LIGHT_PURPLE);

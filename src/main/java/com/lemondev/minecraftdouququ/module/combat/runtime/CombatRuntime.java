@@ -9,6 +9,7 @@ import com.lemondev.minecraftdouququ.module.combat.item.CombatItems;
 import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.summon_tracker;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -88,6 +89,24 @@ public final class CombatRuntime {
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onRightClickEntity(player, world, hand, entity));
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> onLeftClickBlock(player, world, hand));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onLeftClickEntity(player, world, hand, entity));
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            Entity attacker = source.getAttacker();
+            if (!(attacker instanceof LivingEntity livingAttacker)) {
+                return true;
+            }
+            if (livingAttacker == entity) {
+                return true;
+            }
+            String attackerFaction = dataStore.getEntityFaction(livingAttacker.getUuid()).orElse(null);
+            if (attackerFaction == null) {
+                return true;
+            }
+            String targetFaction = dataStore.getEntityFaction(entity.getUuid()).orElse(null);
+            if (targetFaction == null) {
+                return true;
+            }
+            return !attackerFaction.equals(targetFaction);
+        });
     }
 
     private ActionResult onUseItem(PlayerEntity player, net.minecraft.world.World world, Hand hand) {
@@ -291,7 +310,8 @@ public final class CombatRuntime {
             pursueEnemy(entry.entity(), enemy);
             if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % 10 == 0) {
                 float attackDamage = (float) safeAttribute(entry.entity(), EntityAttributes.ATTACK_DAMAGE, 1.0D);
-                float finalDamage = attackDamage > 0 ? attackDamage : 1.0F;
+                int star = Math.max(1, getEntityStar(entry.entity().getUuid()));
+                float finalDamage = (attackDamage > 0 ? attackDamage : 1.0F) * star * 0.5F;
                 if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
                     Faction enemyFaction = active.get(enemy.getUuid()) != null ? active.get(enemy.getUuid()).faction() : entry.faction();
                     List<LivingEntity> enemyAllies = collectNearbyAllies(enemy, enemyFaction, active.values());
@@ -473,6 +493,19 @@ public final class CombatRuntime {
     public void unbindSummonFaction(UUID summonUuid) {
         dataStore.removeEntityFaction(summonUuid);
         dataStore.markDirty();
+    }
+
+    public boolean areHostile(LivingEntity first, LivingEntity second) {
+        String firstFaction = dataStore.getEntityFaction(first.getUuid()).orElse(null);
+        String secondFaction = dataStore.getEntityFaction(second.getUuid()).orElse(null);
+        if (firstFaction == null || secondFaction == null) {
+            return false;
+        }
+        return !firstFaction.equals(secondFaction);
+    }
+
+    public int getEntityStar(UUID entityUuid) {
+        return dataStore.getEntityState(entityUuid).map(MobCombatState::star).orElse(1);
     }
 
     private void announceWinner(MinecraftServer server, int redAlive, int blueAlive) {

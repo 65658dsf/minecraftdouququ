@@ -45,7 +45,7 @@
       "cooldown": 9,
       "triggerCondition": "自动触发",
       "description": "缩成球体向前滚动撞击。",
-      "damageFormula": "基础攻击*1.2",
+      "damageFormula": "星级*0.5*基础攻击*1.2",
       "skillBackground": "犰狳受惊时会卷成球。",
       "effect": "对路径上的敌人造成伤害并击退"
     },

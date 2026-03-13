@@ -45,7 +45,7 @@
       "cooldown": 8,
       "triggerCondition": "自动触发",
       "description": "散发热浪，灼烧周围的敌人。",
-      "damageFormula": "基础攻击*1.0",
+      "damageFormula": "星级*0.5*基础攻击*1.0",
       "skillBackground": "炽足兽生活在熔岩湖中，自带高温。",
       "effect": "对周围敌人造成伤害并施加灼烧（每秒伤害）持续3秒"
     },

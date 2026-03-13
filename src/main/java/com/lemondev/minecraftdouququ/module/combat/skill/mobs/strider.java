@@ -45,7 +45,7 @@ public final class strider implements mob_skill_unit {
                 continue;
             }
             if (enemy.getEntityWorld() instanceof ServerWorld world) {
-                enemy.damage(world, caster.getDamageSources().mobAttack(caster), base * 1.1F);
+                enemy.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, base * 1.1F));
             }
             enemy.setOnFireFor(3);
             hit++;

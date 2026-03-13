@@ -59,7 +59,7 @@ public final class turtle implements mob_skill_unit {
         }
         float reduced = Math.max(0.0F, incomingDamage * ratio);
         if (reduced > 0.0F) {
-            target.damage(world, attacker.getDamageSources().mobAttack(attacker), reduced);
+            target.damage(world, attacker.getDamageSources().mobAttack(attacker), mob_skill_utils.withStarCoefficient(attacker, reduced));
         }
         return true;
     }

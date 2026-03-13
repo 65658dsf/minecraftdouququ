@@ -41,7 +41,7 @@ public final class armadillo implements mob_skill_unit {
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float baseDamage = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
         if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
-            enemy.damage(enemyWorld, caster.getDamageSources().mobAttack(caster), baseDamage);
+            enemy.damage(enemyWorld, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, baseDamage));
         }
         Vec3d knockVec = new Vec3d(enemy.getX() - caster.getX(), 0.0D, enemy.getZ() - caster.getZ()).normalize().multiply(KNOCKBACK_STRENGTH);
         enemy.setVelocity(enemy.getVelocity().add(knockVec.x, 0.25D, knockVec.z));
@@ -57,7 +57,7 @@ public final class armadillo implements mob_skill_unit {
         }
         float reduced = Math.max(0.0F, incomingDamage * (float) (1.0D - DAMAGE_REDUCTION));
         if (reduced > 0.0F) {
-            target.damage(world, attacker.getDamageSources().mobAttack(attacker), reduced);
+            target.damage(world, attacker.getDamageSources().mobAttack(attacker), mob_skill_utils.withStarCoefficient(attacker, reduced));
         }
         return true;
     }

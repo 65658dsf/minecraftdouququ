@@ -58,7 +58,7 @@ public final class frog implements mob_skill_unit {
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float damage = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
         if (farthest.getEntityWorld() instanceof ServerWorld world) {
-            farthest.damage(world, caster.getDamageSources().mobAttack(caster), damage * 1.2F);
+            farthest.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, damage * 1.2F));
         }
         nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);
         mob_skill_utils.broadcast(server, caster, ACTIVE_SKILL_NAME, Formatting.AQUA);

@@ -1,5 +1,6 @@
 package com.lemondev.minecraftdouququ.module.combat.skill.mobs;
 
+import com.lemondev.minecraftdouququ.module.combat.runtime.CombatRuntime;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
 import java.util.Map;
@@ -52,6 +53,11 @@ public final class mob_skill_utils {
 
     public static boolean hasBroadcastedOnTick(LivingEntity caster, long tick) {
         return LAST_BROADCAST_TICK.getOrDefault(caster.getUuid(), Long.MIN_VALUE) == tick;
+    }
+
+    public static float withStarCoefficient(LivingEntity source, float rawDamage) {
+        int star = Math.max(1, CombatRuntime.get().getEntityStar(source.getUuid()));
+        return Math.max(1.0F, rawDamage * star * 0.5F);
     }
 
     public static boolean clearNegative(LivingEntity entity) {
@@ -201,7 +207,7 @@ public final class mob_skill_utils {
             float factor = (float) (extractPercent(effectText, 100.0D) / 100.0D);
             float damage = factor > 0.0F ? base * factor : base;
             if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
-                enemy.damage(enemyWorld, caster.getDamageSources().mobAttack(caster), Math.max(1.0F, damage));
+                enemy.damage(enemyWorld, caster.getDamageSources().mobAttack(caster), withStarCoefficient(caster, Math.max(1.0F, damage)));
                 applied = true;
             }
         }

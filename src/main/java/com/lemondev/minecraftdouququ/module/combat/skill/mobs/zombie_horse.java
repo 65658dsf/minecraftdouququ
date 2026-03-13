@@ -64,7 +64,7 @@ public final class zombie_horse implements mob_skill_unit {
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float base = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
         if (enemy.getEntityWorld() instanceof ServerWorld world) {
-            enemy.damage(world, caster.getDamageSources().mobAttack(caster), base * 1.2F);
+            enemy.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, base * 1.2F));
         }
         enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 4 * 20, 0));
         nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);

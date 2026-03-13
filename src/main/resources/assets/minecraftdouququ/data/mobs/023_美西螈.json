@@ -45,7 +45,7 @@
       "cooldown": 7,
       "triggerCondition": "自动触发",
       "description": "附带水流冲击的咬击可打乱敌方步伐。",
-      "damageFormula": "基础攻击*1.3",
+      "damageFormula": "星级*0.5*基础攻击*1.3",
       "skillBackground": "灵活口器与水中爆发共同形成压制。",
       "effect": "对目标造成伤害并使其减速30%，持续2秒"
     },

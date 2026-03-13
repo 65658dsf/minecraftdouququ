@@ -46,7 +46,7 @@ public final class axolotl implements mob_skill_unit {
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float damage = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
         if (enemy.getEntityWorld() instanceof ServerWorld world) {
-            enemy.damage(world, caster.getDamageSources().mobAttack(caster), damage * 1.2F);
+            enemy.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, damage * 1.2F));
         }
         enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 0));
         nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);

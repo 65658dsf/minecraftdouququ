@@ -45,7 +45,7 @@
       "cooldown": 6,
       "triggerCondition": "自动触发",
       "description": "像在瀑布中逆流而上一样冲向敌人。",
-      "damageFormula": "基础攻击*1.3",
+      "damageFormula": "星级*0.5*基础攻击*1.3",
       "skillBackground": "鲑鱼有洄游产卵的习性，能逆流跃上瀑布。",
       "effect": "穿透直线上的敌人造成伤害"
     },

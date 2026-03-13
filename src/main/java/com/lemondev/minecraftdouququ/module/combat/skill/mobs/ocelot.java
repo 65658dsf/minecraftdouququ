@@ -39,7 +39,7 @@ public final class ocelot implements mob_skill_unit {
                 continue;
             }
             if (currentTick >= task.nextTick() && task.target().getEntityWorld() instanceof ServerWorld world) {
-                task.target().damage(world, task.source().getDamageSources().mobAttack(task.source()), task.damagePerSecond());
+                task.target().damage(world, task.source().getDamageSources().mobAttack(task.source()), mob_skill_utils.withStarCoefficient(task.source(), task.damagePerSecond()));
                 bleedTasks.set(i, task.advance());
             }
         }
@@ -70,7 +70,7 @@ public final class ocelot implements mob_skill_unit {
         var attackAttr = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
         float baseDamage = (float) Math.max(1.0D, attackAttr != null ? attackAttr.getValue() : 1.0D);
         if (lowestEnemy.getEntityWorld() instanceof ServerWorld world) {
-            lowestEnemy.damage(world, caster.getDamageSources().mobAttack(caster), baseDamage * 1.8F);
+            lowestEnemy.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, baseDamage * 1.8F));
         }
         bleedTasks.add(new BleedTask(caster, lowestEnemy, baseDamage * 0.5F, currentTick + BLEED_SECONDS * 20L, currentTick + 20L));
         nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);

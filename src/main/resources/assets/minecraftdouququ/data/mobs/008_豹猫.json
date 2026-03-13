@@ -45,7 +45,7 @@
       "cooldown": 8,
       "triggerCondition": "自动触发",
       "description": "利用速度优势快速突袭最虚弱的敌人。",
-      "damageFormula": "基础攻击*1.8",
+      "damageFormula": "星级*0.5*基础攻击*1.8",
       "skillBackground": "豹猫是丛林中的敏捷猎手，速度极快。",
       "effect": "冲刺至生命值最低的敌人面前造成伤害，并使其流血（每秒受到攻击力50%伤害）持续3秒"
     },

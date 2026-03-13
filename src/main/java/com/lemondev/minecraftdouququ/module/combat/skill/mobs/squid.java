@@ -41,7 +41,7 @@ public final class squid implements mob_skill_unit {
                 continue;
             }
             if (enemy.getEntityWorld() instanceof ServerWorld world) {
-                enemy.damage(world, caster.getDamageSources().mobAttack(caster), baseDamage * 0.5F);
+                enemy.damage(world, caster.getDamageSources().mobAttack(caster), mob_skill_utils.withStarCoefficient(caster, baseDamage * 0.5F));
             }
             enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 30, 0));
             enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 30, 1));
