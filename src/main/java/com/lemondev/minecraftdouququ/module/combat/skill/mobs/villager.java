@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
@@ -19,10 +20,12 @@ public final class villager implements mob_skill_unit {
     private static final String ACTIVE_SKILL_NAME = "紧急交易";
     private static final String PASSIVE_TWO_NAME = "村庄英雄";
     private static final int ACTIVE_COOLDOWN_TICKS = 9 * 20;
-    private static final int GOLEM_DURATION_TICKS = 6 * 20;
+    private static final int ACTIVE_BUFF_TICKS = 4 * 20;
+    private static final int GOLEM_DURATION_TICKS = 3 * 20;
     private final SkillCommonFunctions commonFunctions;
     private final Map<UUID, Long> nextCastTick = new HashMap<>();
     private final Map<UUID, Boolean> golemSummoned = new HashMap<>();
+    private final Map<UUID, Long> regenerationUntil = new HashMap<>();
     private final java.util.List<GolemInfo> golems = new java.util.ArrayList<>();
 
     public villager(SkillCommonFunctions commonFunctions) {
@@ -44,6 +47,21 @@ public final class villager implements mob_skill_unit {
             }
             golems.remove(i);
         }
+        var server = caster.getEntityWorld().getServer();
+        if (server == null) {
+            return;
+        }
+        regenerationUntil.entrySet().removeIf(entry -> {
+            if (currentTick > entry.getValue()) {
+                return true;
+            }
+            Entity entity = findEntity(server, entry.getKey());
+            if (!(entity instanceof LivingEntity ally) || !ally.isAlive()) {
+                return true;
+            }
+            ally.heal(ally.getMaxHealth() * 0.03F / 20.0F);
+            return false;
+        });
     }
 
     @Override
@@ -60,9 +78,9 @@ public final class villager implements mob_skill_unit {
             return false;
         }
         if ((caster.getRandom().nextInt() & 1) == 0) {
-            ally.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 4 * 20, 0));
+            regenerationUntil.put(ally.getUuid(), currentTick + ACTIVE_BUFF_TICKS);
         } else {
-            ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 4 * 20, 1));
+            ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, ACTIVE_BUFF_TICKS, 0));
         }
         nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);
         mob_skill_utils.broadcast(server, caster, ACTIVE_SKILL_NAME, Formatting.AQUA);
@@ -86,7 +104,7 @@ public final class villager implements mob_skill_unit {
         golemSummoned.put(target.getUuid(), true);
         long expireTick = currentTick + GOLEM_DURATION_TICKS;
         golems.add(new GolemInfo(golem.getUuid(), expireTick));
-        summon_tracker.register(target, golem, expireTick, "流言蜚语");
+        summon_tracker.register(target, golem, expireTick, "铁哥救我");
         return false;
     }
 
@@ -109,5 +127,15 @@ public final class villager implements mob_skill_unit {
     }
 
     private record GolemInfo(UUID uuid, long expireTick) {
+    }
+
+    private Entity findEntity(MinecraftServer server, UUID uuid) {
+        for (ServerWorld world : server.getWorlds()) {
+            Entity entity = world.getEntity(uuid);
+            if (entity != null) {
+                return entity;
+            }
+        }
+        return null;
     }
 }

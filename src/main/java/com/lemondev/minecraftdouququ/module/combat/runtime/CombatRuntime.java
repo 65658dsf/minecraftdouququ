@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -38,9 +39,11 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 public final class CombatRuntime {
@@ -48,11 +51,17 @@ public final class CombatRuntime {
     private static final double DUEL_TARGET_RANGE = 20.0D;
     private static final double DUEL_MELEE_RANGE = 2.6D;
     private static final double DUEL_MOVE_MULTIPLIER = 2.0D;
+    private static final int DAMAGE_TEXT_LIFETIME_TICKS = 20;
+    private static final int DAMAGE_TEXT_MAX_LIFETIME_TICKS = 40;
+    private static final long DAMAGE_TEXT_MERGE_WINDOW_TICKS = 8L;
+    private static final String DAMAGE_TEXT_ENTITY_TAG = "minecraftdouququ_damage_float";
     private static final CombatRuntime INSTANCE = new CombatRuntime();
 
     private final CombatDataStore dataStore = new CombatDataStore();
     private final MobGrowthConfigService growthConfigService = MobGrowthConfigService.get();
     private final SkillRegistry skillRegistry = SkillRegistry.get();
+    private final Map<UUID, DamageTextInfo> damageTexts = new HashMap<>();
+    private final Map<UUID, Float> healthSnapshot = new HashMap<>();
     private String lastWinnerFactionId;
     private boolean duelStarted;
     private int previousRedAlive;
@@ -76,6 +85,11 @@ public final class CombatRuntime {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> dataStore.saveIfDirty());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            tickHealTexts(server, server.getTicks());
+            tickDamageTexts(server, server.getTicks());
+            if (server.getTicks() % 20 == 0) {
+                cleanupTaggedDamageTexts(server);
+            }
             driveFactionDuel(server);
             if (server.getTicks() % 200 == 0) {
                 dataStore.saveIfDirty();
@@ -107,6 +121,124 @@ public final class CombatRuntime {
             }
             return !attackerFaction.equals(targetFaction);
         });
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
+            if (damageTaken <= 0.01F) {
+                return;
+            }
+            MinecraftServer server = entity.getEntityWorld().getServer();
+            if (server == null) {
+                return;
+            }
+            spawnDamageText(entity, damageTaken, server.getTicks(), false);
+        });
+    }
+
+    private void spawnDamageText(LivingEntity target, float amount, long currentTick, boolean heal) {
+        if (!(target.getEntityWorld() instanceof ServerWorld world)) {
+            return;
+        }
+        DamageTextInfo old = damageTexts.get(target.getUuid());
+        if (old != null && old.heal() == heal && currentTick - old.lastUpdateTick() <= DAMAGE_TEXT_MERGE_WINDOW_TICKS) {
+            Entity oldEntity = world.getEntity(old.standUuid());
+            if (oldEntity instanceof ArmorStandEntity stand) {
+                float mergedAmount = old.amount() + amount;
+                stand.setCustomName(Text.literal(formatDamageText(mergedAmount, heal)).formatted(colorFor(mergedAmount, heal, target)));
+                stand.refreshPositionAndAngles(target.getX(), target.getBodyY(0.95D), target.getZ(), stand.getYaw(), stand.getPitch());
+                long expireTick = Math.min(currentTick + DAMAGE_TEXT_LIFETIME_TICKS, old.hardExpireTick());
+                damageTexts.put(target.getUuid(), new DamageTextInfo(target.getUuid(), stand.getUuid(), expireTick, old.hardExpireTick(), mergedAmount, heal, currentTick));
+                return;
+            }
+        }
+        if (old != null) {
+            Entity oldEntity = world.getEntity(old.standUuid());
+            if (oldEntity instanceof ArmorStandEntity oldStand) {
+                oldStand.discard();
+            }
+        }
+        ArmorStandEntity stand = new ArmorStandEntity(world, target.getX(), target.getBodyY(0.85D), target.getZ());
+        stand.setInvisible(true);
+        stand.setNoGravity(true);
+        stand.setSilent(true);
+        stand.setInvulnerable(true);
+        stand.addCommandTag(DAMAGE_TEXT_ENTITY_TAG);
+        stand.setCustomName(Text.literal(formatDamageText(amount, heal)).formatted(colorFor(amount, heal, target)));
+        stand.setCustomNameVisible(true);
+        world.spawnEntity(stand);
+        long hardExpireTick = currentTick + DAMAGE_TEXT_MAX_LIFETIME_TICKS;
+        long expireTick = Math.min(currentTick + DAMAGE_TEXT_LIFETIME_TICKS, hardExpireTick);
+        damageTexts.put(target.getUuid(), new DamageTextInfo(target.getUuid(), stand.getUuid(), expireTick, hardExpireTick, amount, heal, currentTick));
+    }
+
+    private void tickHealTexts(MinecraftServer server, long currentTick) {
+        for (UUID uuid : dataStore.allEntityFactions().keySet()) {
+            Entity entity = findEntity(server, uuid);
+            if (!(entity instanceof LivingEntity living) || !living.isAlive()) {
+                healthSnapshot.remove(uuid);
+                continue;
+            }
+            float now = living.getHealth();
+            Float before = healthSnapshot.put(uuid, now);
+            if (before == null) {
+                continue;
+            }
+            float healed = now - before;
+            if (healed > 0.05F) {
+                spawnDamageText(living, healed, currentTick, true);
+            }
+        }
+    }
+
+    private void tickDamageTexts(MinecraftServer server, long currentTick) {
+        for (var iterator = damageTexts.entrySet().iterator(); iterator.hasNext(); ) {
+            var entry = iterator.next();
+            DamageTextInfo info = entry.getValue();
+            Entity entity = findEntity(server, info.standUuid());
+            if (!(entity instanceof ArmorStandEntity stand)) {
+                iterator.remove();
+                continue;
+            }
+            if (currentTick > info.expireTick()) {
+                stand.discard();
+                iterator.remove();
+                continue;
+            }
+            stand.refreshPositionAndAngles(stand.getX(), stand.getY() + 0.03D, stand.getZ(), stand.getYaw(), stand.getPitch());
+        }
+    }
+
+    private void cleanupTaggedDamageTexts(MinecraftServer server) {
+        Set<UUID> trackedStands = new HashSet<>();
+        for (DamageTextInfo info : damageTexts.values()) {
+            trackedStands.add(info.standUuid());
+        }
+        for (ServerWorld world : server.getWorlds()) {
+            for (Entity entity : world.iterateEntities()) {
+                if (!(entity instanceof ArmorStandEntity stand)) {
+                    continue;
+                }
+                if (!stand.getCommandTags().contains(DAMAGE_TEXT_ENTITY_TAG)) {
+                    continue;
+                }
+                if (trackedStands.contains(stand.getUuid())) {
+                    continue;
+                }
+                stand.discard();
+            }
+        }
+    }
+
+    private String formatDamageText(float amount, boolean heal) {
+        return String.format(Locale.ROOT, "%s%.1f", heal ? "+" : "-", amount);
+    }
+
+    private Formatting colorFor(float amount, boolean heal, LivingEntity target) {
+        if (heal) {
+            return Formatting.GREEN;
+        }
+        if (amount >= Math.max(12.0F, target.getMaxHealth() * 0.18F)) {
+            return Formatting.GOLD;
+        }
+        return Formatting.RED;
     }
 
     private ActionResult onUseItem(PlayerEntity player, net.minecraft.world.World world, Hand hand) {
@@ -362,7 +494,7 @@ public final class CombatRuntime {
 
     private LivingEntity findNearestEnemy(LivingEntity source, Faction sourceFaction, Iterable<FactionEntity> entries) {
         LivingEntity nearest = null;
-        double nearestDistance = DUEL_TARGET_RANGE * DUEL_TARGET_RANGE;
+        double nearestDistance = Double.MAX_VALUE;
         for (FactionEntity entry : entries) {
             if (entry.entity() == source || entry.faction() == sourceFaction) {
                 continue;
@@ -506,6 +638,9 @@ public final class CombatRuntime {
 
     public int getEntityStar(UUID entityUuid) {
         return dataStore.getEntityState(entityUuid).map(MobCombatState::star).orElse(1);
+    }
+
+    private record DamageTextInfo(UUID targetUuid, UUID standUuid, long expireTick, long hardExpireTick, float amount, boolean heal, long lastUpdateTick) {
     }
 
     private void announceWinner(MinecraftServer server, int redAlive, int blueAlive) {
