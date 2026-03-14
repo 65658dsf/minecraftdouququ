@@ -57,7 +57,7 @@ public final class mob_skill_utils {
 
     public static float withStarCoefficient(LivingEntity source, float rawDamage) {
         int star = Math.max(1, CombatRuntime.get().getEntityStar(source.getUuid()));
-        return Math.max(1.0F, rawDamage * star * 0.5F);
+        return Math.max(1.0F, rawDamage * star);
     }
 
     public static boolean clearNegative(LivingEntity entity) {

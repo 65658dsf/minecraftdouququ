@@ -11,6 +11,7 @@ import com.lemondev.minecraftdouququ.module.combat.skill.skills.chbs;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.csgz;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.czgn;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.cxbx;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.fcdc;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.frec;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.fzfs;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.gghl;
@@ -18,16 +19,33 @@ import com.lemondev.minecraftdouququ.module.combat.skill.skills.hpzf;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.jdrm;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.jnnp;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.jrqf;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.jgdc;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.jzps;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.kdtz;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.gkzj;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.hsxy;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.lj;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.lgzl;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.lkzl;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.lmjm;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.mob_skill_handler;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.nygl;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.piaofu;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.rmhy;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.gssz;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.sbdw;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.sdxq;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.smtj;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.tsyj;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.ttcf;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.wpds;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.wsxh;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.xdwz;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.yfgm;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.ylqy;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.ymhd;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.zyhq;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.zalw;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.csbs;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -106,7 +124,7 @@ public final class MobSkillExecutor {
         }
         List<SkillDefinition> definitions = getSkills(caster);
         for (SkillDefinition definition : definitions) {
-            if (!definition.trigger().contains("常驻")) {
+            if (!definition.trigger().contains("常驻") && !definition.trigger().contains("未攻击时")) {
                 continue;
             }
             mob_skill_handler handler = skillHandlers.get(definition.id());
@@ -154,6 +172,10 @@ public final class MobSkillExecutor {
             mob_skill_handler handler = skillHandlers.get(definition.id());
             if (handler != null) {
                 if (handler.onBeforePhysicalDamage(server, commonFunctions, target, attacker, incomingDamage, allies, definition.effect(), definition.damageFormula(), currentTick)) {
+                    if (definition.trigger().contains("受击时")) {
+                        broadcast(server, target, definition.name(), Formatting.YELLOW);
+                        continue;
+                    }
                     if (shouldBroadcastBeforeDamage(definition)) {
                         broadcast(server, target, definition.name(), Formatting.YELLOW);
                     }
@@ -269,21 +291,12 @@ public final class MobSkillExecutor {
         mobUnits.clear();
         mobUnits.put(Identifier.of("minecraft", "mooshroom"), new mooshroom(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "rabbit"), new rabbit(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "cat"), new cat(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "ocelot"), new ocelot(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "fox"), new fox(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "parrot"), new parrot(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "horse"), new horse(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "donkey"), new donkey(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "mule"), new mule(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "zombie_horse"), new zombie_horse(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "skeleton_horse"), new skeleton_horse(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "camel"), new camel(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "frog"), new frog(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "turtle"), new turtle(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "sniffer"), new sniffer(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "strider"), new strider(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "happy_ghast"), new happy_ghast(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "villager"), new villager(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "wandering_trader"), new wandering_trader(commonFunctions));
     }
@@ -308,9 +321,27 @@ public final class MobSkillExecutor {
         skillHandlers.put("wpds", new wpds());
         skillHandlers.put("yfgm", new yfgm());
         skillHandlers.put("fzfs", new fzfs());
-        skillHandlers.put("m030k1", new gkzj());
-        skillHandlers.put("m030k2", new lj());
-        skillHandlers.put("m030k3", new lgzl());
+        skillHandlers.put("gkzj", new gkzj());
+        skillHandlers.put("lj", new lj());
+        skillHandlers.put("lkzl", new lkzl());
+        skillHandlers.put("smtj", new smtj());
+        skillHandlers.put("gssz", new gssz());
+        skillHandlers.put("sdxq", new sdxq());
+        skillHandlers.put("wsxh", new wsxh());
+        skillHandlers.put("lmjm", new lmjm());
+        skillHandlers.put("zalw", new zalw());
+        skillHandlers.put("jgdc", new jgdc());
+        skillHandlers.put("xdwz", new xdwz());
+        skillHandlers.put("jzps", new jzps());
+        skillHandlers.put("ttcf", new ttcf());
+        skillHandlers.put("fcdc", new fcdc());
+        skillHandlers.put("rmhy", new rmhy());
+        skillHandlers.put("csbs", new csbs());
+        skillHandlers.put("kdtz", new kdtz());
+        skillHandlers.put("tsyj", new tsyj());
+        skillHandlers.put("zyhq", new zyhq());
+        skillHandlers.put("piaofu", new piaofu());
+        skillHandlers.put("hsxy", new hsxy());
     }
 
     private void applyEffectOnEnemies(String effectText, List<LivingEntity> enemies) {

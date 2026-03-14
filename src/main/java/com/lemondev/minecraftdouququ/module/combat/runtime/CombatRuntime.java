@@ -451,7 +451,7 @@ public final class CombatRuntime {
             if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % 10 == 0) {
                 float attackDamage = (float) safeAttribute(entry.entity(), EntityAttributes.ATTACK_DAMAGE, 1.0D);
                 int star = Math.max(1, getEntityStar(entry.entity().getUuid()));
-                float finalDamage = (attackDamage > 0 ? attackDamage : 1.0F) * star * 0.5F;
+                float finalDamage = (attackDamage > 0 ? attackDamage : 1.0F) * star;
                 if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
                     Faction enemyFaction = active.get(enemy.getUuid()) != null ? active.get(enemy.getUuid()).faction() : entry.faction();
                     List<LivingEntity> enemyAllies = collectNearbyAllies(enemy, enemyFaction, active.values());
