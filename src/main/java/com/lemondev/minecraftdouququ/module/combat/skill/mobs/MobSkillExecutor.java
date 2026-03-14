@@ -6,6 +6,28 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.lemondev.minecraftdouququ.MinecraftDouququMod;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.bscz;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.chbs;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.csgz;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.czgn;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.cxbx;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.frec;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.fzfs;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.gghl;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.hpzf;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.jdrm;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.jnnp;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.jrqf;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.gkzj;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.lj;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.lgzl;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.mob_skill_handler;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.nygl;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.sbdw;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.wpds;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.yfgm;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.ylqy;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.ymhd;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -33,21 +55,17 @@ public final class MobSkillExecutor {
     private static final Pattern PERCENT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)%");
     private static final Pattern SECOND_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)秒");
     private static final Pattern NUMBER_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)");
-    private static final Identifier PIG_ID = Identifier.of("minecraft", "pig");
-    private static final Identifier SHEEP_ID = Identifier.of("minecraft", "sheep");
-    private static final Identifier COW_ID = Identifier.of("minecraft", "cow");
     private final SkillCommonFunctions commonFunctions = new SkillCommonFunctions();
-    private final pig pigSkill = new pig(commonFunctions);
-    private final sheep sheepSkill = new sheep(commonFunctions);
-    private final cow cowSkill = new cow(commonFunctions);
     private final Map<Identifier, mob_skill_unit> mobUnits = new HashMap<>();
     private final Map<Identifier, List<SkillDefinition>> mobSkills = new HashMap<>();
+    private final Map<String, mob_skill_handler> skillHandlers = new HashMap<>();
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Integer> lifeShieldCounter = new HashMap<>();
 
     public void initialize() {
         mobSkills.clear();
         initializeUnits();
+        initializeSkillHandlers();
         Optional<Path> root = FabricLoader.getInstance()
                 .getModContainer(MinecraftDouququMod.MOD_ID)
                 .flatMap(container -> container.findPath("assets/" + MinecraftDouququMod.MOD_ID + "/data/mobs"));
@@ -56,11 +74,6 @@ public final class MobSkillExecutor {
         }
         try (Stream<Path> files = Files.walk(root.get())) {
             for (Path path : (Iterable<Path>) files.filter(file -> file.toString().endsWith(".json"))::iterator) {
-                String fileName = path.getFileName().toString();
-                int code = parseMobCode(fileName);
-                if (code < 2 || code > 33) {
-                    continue;
-                }
                 try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
                     JsonObject rootObj = JsonParser.parseReader(reader).getAsJsonObject();
                     Identifier mobId = normalizeMobId(getString(rootObj, "id", ""));
@@ -85,16 +98,6 @@ public final class MobSkillExecutor {
 
     public boolean tickActiveSkills(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, LivingEntity enemy, long currentTick) {
         Identifier casterId = Registries.ENTITY_TYPE.getId(caster.getType());
-        if (PIG_ID.equals(casterId)) {
-            return pigSkill.tryActive(server, caster, enemy, currentTick);
-        }
-        if (SHEEP_ID.equals(casterId)) {
-            return sheepSkill.tryActive(server, caster, allies, currentTick);
-        }
-        if (COW_ID.equals(casterId)) {
-            cowSkill.tickPassive(caster);
-            return cowSkill.tryActive(server, caster, allies, currentTick);
-        }
         mob_skill_unit unit = mobUnits.get(casterId);
         if (unit != null) {
             List<LivingEntity> enemies = enemy == null ? List.of() : List.of(enemy);
@@ -102,17 +105,33 @@ public final class MobSkillExecutor {
             return unit.tryActive(server, caster, allies, enemies, currentTick);
         }
         List<SkillDefinition> definitions = getSkills(caster);
+        for (SkillDefinition definition : definitions) {
+            if (!definition.trigger().contains("常驻")) {
+                continue;
+            }
+            mob_skill_handler handler = skillHandlers.get(definition.id());
+            if (handler != null) {
+                handler.onTick(server, commonFunctions, caster, allies, enemy == null ? List.of() : List.of(enemy), definition.effect(), definition.damageFormula(), currentTick);
+            }
+        }
         boolean casted = false;
         for (SkillDefinition definition : definitions) {
             if (!"主动".equals(definition.type()) || !definition.trigger().contains("自动触发")) {
                 continue;
             }
-            String cdKey = cooldownKey(caster, definition.name());
+            String cdKey = cooldownKey(caster, skillKey(definition));
             long next = cooldowns.getOrDefault(cdKey, 0L);
             if (currentTick < next) {
                 continue;
             }
-            if (applyEffectByText(caster, allies, enemy, definition.effect(), currentTick)) {
+            boolean success;
+            mob_skill_handler handler = skillHandlers.get(definition.id());
+            if (handler != null) {
+                success = handler.onActive(server, commonFunctions, caster, allies, enemy, definition.effect(), definition.damageFormula(), currentTick);
+            } else {
+                success = applyEffectByText(caster, allies, enemy, definition.effect(), currentTick);
+            }
+            if (success) {
                 cooldowns.put(cdKey, currentTick + (long) Math.max(1, definition.cooldown()) * 20L);
                 broadcast(server, caster, definition.name(), Formatting.AQUA);
                 casted = true;
@@ -123,17 +142,6 @@ public final class MobSkillExecutor {
 
     public boolean beforePhysicalDamage(MinecraftServer server, LivingEntity target, LivingEntity attacker, float incomingDamage, List<LivingEntity> allies, long currentTick) {
         Identifier targetId = Registries.ENTITY_TYPE.getId(target.getType());
-        if (PIG_ID.equals(targetId)) {
-            return pigSkill.handleIncomingDamage(server, target, attacker, incomingDamage);
-        }
-        if (SHEEP_ID.equals(targetId)) {
-            sheepSkill.onHitByMelee(server, target, attacker);
-            return false;
-        }
-        if (COW_ID.equals(targetId)) {
-            cowSkill.tickPassive(target);
-            return false;
-        }
         mob_skill_unit unit = mobUnits.get(targetId);
         if (unit != null) {
             return unit.beforePhysicalDamage(server, target, attacker, incomingDamage, allies, currentTick);
@@ -141,6 +149,16 @@ public final class MobSkillExecutor {
         List<SkillDefinition> definitions = getSkills(target);
         for (SkillDefinition definition : definitions) {
             if (!"被动".equals(definition.type())) {
+                continue;
+            }
+            mob_skill_handler handler = skillHandlers.get(definition.id());
+            if (handler != null) {
+                if (handler.onBeforePhysicalDamage(server, commonFunctions, target, attacker, incomingDamage, allies, definition.effect(), definition.damageFormula(), currentTick)) {
+                    if (shouldBroadcastBeforeDamage(definition)) {
+                        broadcast(server, target, definition.name(), Formatting.YELLOW);
+                    }
+                    return true;
+                }
                 continue;
             }
             if (definition.trigger().contains("常驻") && definition.effect().contains("闪避率提升")) {
@@ -179,15 +197,6 @@ public final class MobSkillExecutor {
 
     public boolean onStarUp(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, List<LivingEntity> enemies, long currentTick) {
         Identifier casterId = Registries.ENTITY_TYPE.getId(caster.getType());
-        if (PIG_ID.equals(casterId)) {
-            return pigSkill.onStarUp(server, caster, currentTick);
-        }
-        if (SHEEP_ID.equals(casterId)) {
-            return sheepSkill.onStarUp(server, caster, allies);
-        }
-        if (COW_ID.equals(casterId)) {
-            return cowSkill.onStarUp(server, caster, allies, currentTick);
-        }
         mob_skill_unit unit = mobUnits.get(casterId);
         if (unit != null) {
             boolean casted = unit.onStarUp(server, caster, allies, enemies, currentTick);
@@ -200,6 +209,14 @@ public final class MobSkillExecutor {
         boolean casted = false;
         for (SkillDefinition definition : definitions) {
             if (!"被动".equals(definition.type()) || !definition.trigger().contains("升星时")) {
+                continue;
+            }
+            mob_skill_handler handler = skillHandlers.get(definition.id());
+            if (handler != null) {
+                if (handler.onStarUp(server, commonFunctions, caster, allies, enemies, definition.effect(), definition.damageFormula(), currentTick)) {
+                    broadcast(server, caster, definition.name(), Formatting.LIGHT_PURPLE);
+                    casted = true;
+                }
                 continue;
             }
             applyEffectByText(caster, allies, findEnemy(caster, enemies), definition.effect(), currentTick);
@@ -237,6 +254,11 @@ public final class MobSkillExecutor {
                 if (!definition.trigger().contains("友军释放技能时")) {
                     continue;
                 }
+                mob_skill_handler handler = skillHandlers.get(definition.id());
+                if (handler != null) {
+                    handler.onAllySkillCast(server, commonFunctions, ally, allyCaster, allyTarget, allies, definition.effect(), definition.damageFormula(), currentTick);
+                    continue;
+                }
                 applyEffectByText(ally, allies, allyTarget, definition.effect(), currentTick);
                 broadcast(server, ally, definition.name(), Formatting.BLUE);
             }
@@ -250,7 +272,6 @@ public final class MobSkillExecutor {
         mobUnits.put(Identifier.of("minecraft", "cat"), new cat(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "ocelot"), new ocelot(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "fox"), new fox(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "bat"), new bat(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "parrot"), new parrot(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "horse"), new horse(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "donkey"), new donkey(commonFunctions));
@@ -260,13 +281,36 @@ public final class MobSkillExecutor {
         mobUnits.put(Identifier.of("minecraft", "camel"), new camel(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "frog"), new frog(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "turtle"), new turtle(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "allay"), new allay(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "sniffer"), new sniffer(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "strider"), new strider(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "armadillo"), new armadillo(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "happy_ghast"), new happy_ghast(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "villager"), new villager(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "wandering_trader"), new wandering_trader(commonFunctions));
+    }
+
+    private void initializeSkillHandlers() {
+        skillHandlers.clear();
+        skillHandlers.put("gkgx", new gghl());
+        skillHandlers.put("yflx", new ylqy());
+        skillHandlers.put("cxbx", new cxbx());
+        skillHandlers.put("czgn", new czgn());
+        skillHandlers.put("hpzf", new hpzf());
+        skillHandlers.put("bscz", new bscz());
+        skillHandlers.put("ymhd", new ymhd());
+        skillHandlers.put("jdrm", new jdrm());
+        skillHandlers.put("chbs", new chbs());
+        skillHandlers.put("nygl", new nygl());
+        skillHandlers.put("jnnp", new jnnp());
+        skillHandlers.put("frec", new frec());
+        skillHandlers.put("sbdw", new sbdw());
+        skillHandlers.put("csgz", new csgz());
+        skillHandlers.put("jrqf", new jrqf());
+        skillHandlers.put("wpds", new wpds());
+        skillHandlers.put("yfgm", new yfgm());
+        skillHandlers.put("fzfs", new fzfs());
+        skillHandlers.put("m030k1", new gkzj());
+        skillHandlers.put("m030k2", new lj());
+        skillHandlers.put("m030k3", new lgzl());
     }
 
     private void applyEffectOnEnemies(String effectText, List<LivingEntity> enemies) {
@@ -317,6 +361,13 @@ public final class MobSkillExecutor {
         return entity.getUuidAsString() + "|" + skillName;
     }
 
+    private String skillKey(SkillDefinition definition) {
+        if (definition.id() == null || definition.id().isBlank()) {
+            return definition.name();
+        }
+        return definition.id();
+    }
+
     private List<SkillDefinition> parseSkillDefinitions(JsonArray skills) {
         List<SkillDefinition> defs = new ArrayList<>();
         if (skills == null) {
@@ -328,25 +379,22 @@ public final class MobSkillExecutor {
             }
             JsonObject obj = element.getAsJsonObject();
             defs.add(new SkillDefinition(
+                    getString(obj, "id", ""),
                     getString(obj, "name", "未知技能"),
                     getString(obj, "type", ""),
                     getString(obj, "triggerCondition", ""),
                     getInt(obj, "cooldown", 0),
-                    getString(obj, "effect", "")));
+                    getString(obj, "effect", ""),
+                    getString(obj, "damageFormula", "")));
         }
         return defs;
     }
 
-    private int parseMobCode(String fileName) {
-        try {
-            int split = fileName.indexOf('_');
-            if (split <= 0) {
-                return -1;
-            }
-            return Integer.parseInt(fileName.substring(0, split));
-        } catch (Exception e) {
-            return -1;
+    private boolean shouldBroadcastBeforeDamage(SkillDefinition definition) {
+        if (!definition.trigger().contains("常驻")) {
+            return true;
         }
+        return definition.effect().contains("概率");
     }
 
     private Identifier normalizeMobId(String raw) {
@@ -401,6 +449,6 @@ public final class MobSkillExecutor {
         return fallback;
     }
 
-    private record SkillDefinition(String name, String type, String trigger, int cooldown, String effect) {
+    private record SkillDefinition(String id, String name, String type, String trigger, int cooldown, String effect, String damageFormula) {
     }
 }

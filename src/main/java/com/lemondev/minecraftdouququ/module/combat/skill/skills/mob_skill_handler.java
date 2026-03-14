@@ -58,4 +58,18 @@ public interface mob_skill_handler {
     ) {
         return false;
     }
+
+    default boolean onAllySkillCast(
+            MinecraftServer server,
+            SkillCommonFunctions commonFunctions,
+            LivingEntity self,
+            LivingEntity allyCaster,
+            LivingEntity allyTarget,
+            List<LivingEntity> allies,
+            String effectText,
+            String damageFormula,
+            long currentTick
+    ) {
+        return false;
+    }
 }

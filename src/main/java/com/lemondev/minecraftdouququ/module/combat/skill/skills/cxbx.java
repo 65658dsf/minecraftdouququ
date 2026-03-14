@@ -11,6 +11,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
 
+// 鸡技能-晨曦报晓
 public final class cxbx implements mob_skill_handler {
     private static final Pattern PERCENT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)%");
     private static final Set<RegistryEntry<StatusEffect>> REMOVABLE_EFFECTS = Set.of(
