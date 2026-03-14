@@ -41,7 +41,7 @@
   "skills": [
     {
       "name": "冲撞拱泥",
-      "id": "czgl",
+      "id": "czgn",
       "type": "主动",
       "cooldown": 10,
       "triggerCondition": "自动触发",

@@ -8,6 +8,7 @@ import com.lemondev.minecraftdouququ.module.combat.faction.Faction;
 import com.lemondev.minecraftdouququ.module.combat.item.CombatItems;
 import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.jsph;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.summon_tracker;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -435,6 +436,10 @@ public final class CombatRuntime {
                     onEntityKill(server, entry.entity(), enemy);
                 }
             }
+            if (jsph.isShoulderBound(entry.entity())) {
+                clearCombatTarget(entry.entity());
+                continue;
+            }
             LivingEntity enemy = findNearestEnemy(entry.entity(), entry.faction(), active.values());
             if (enemy == null) {
                 clearCombatTarget(entry.entity());
@@ -455,6 +460,7 @@ public final class CombatRuntime {
                 if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
                     Faction enemyFaction = active.get(enemy.getUuid()) != null ? active.get(enemy.getUuid()).faction() : entry.faction();
                     List<LivingEntity> enemyAllies = collectNearbyAllies(enemy, enemyFaction, active.values());
+                    jsph.onHostDamaged(enemy, server.getTicks());
                     boolean attackerAliveBefore = entry.entity().isAlive();
                     if (skillRegistry.beforePhysicalDamage(server, enemy, entry.entity(), finalDamage, enemyAllies)) {
                         if (attackerAliveBefore && !entry.entity().isAlive()) {

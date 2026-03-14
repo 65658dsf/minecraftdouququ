@@ -6,46 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.lemondev.minecraftdouququ.MinecraftDouququMod;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.bscz;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.chbs;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.csgz;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.czgn;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.cxbx;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.fcdc;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.frec;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.fzfs;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.gghl;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.hpzf;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.jdrm;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.jnnp;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.jrqf;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.jgdc;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.jzps;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.kdtz;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.gkzj;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.hsxy;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.lj;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.lkzl;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.lmjm;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.mob_skill_handler;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.nygl;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.piaofu;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.rmhy;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.gssz;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.sbdw;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.sdxq;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.smtj;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.tsyj;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.ttcf;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.wpds;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.wsxh;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.xdwz;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.yfgm;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.ylqy;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.ymhd;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.zyhq;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.zalw;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.csbs;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.*;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -112,6 +73,7 @@ public final class MobSkillExecutor {
     public void tickGlobal(MinecraftServer server, long currentTick) {
         commonFunctions.tick(currentTick);
         summon_tracker.tick(server, currentTick);
+        tsyj.tickAuras(server, currentTick);
     }
 
     public boolean tickActiveSkills(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, LivingEntity enemy, long currentTick) {
@@ -289,9 +251,7 @@ public final class MobSkillExecutor {
 
     private void initializeUnits() {
         mobUnits.clear();
-        mobUnits.put(Identifier.of("minecraft", "mooshroom"), new mooshroom(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "rabbit"), new rabbit(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "parrot"), new parrot(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "zombie_horse"), new zombie_horse(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "skeleton_horse"), new skeleton_horse(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "turtle"), new turtle(commonFunctions));
@@ -342,6 +302,12 @@ public final class MobSkillExecutor {
         skillHandlers.put("zyhq", new zyhq());
         skillHandlers.put("piaofu", new piaofu());
         skillHandlers.put("hsxy", new hsxy());
+        skillHandlers.put("mzdc", new mzdc());
+        skillHandlers.put("bzgh", new bzgh());
+        skillHandlers.put("jsmy", new jsmy());
+        skillHandlers.put("sdmf", new sdmf());
+        skillHandlers.put("jsph", new jsph());
+        skillHandlers.put("pdsj", new pdsj());
     }
 
     private void applyEffectOnEnemies(String effectText, List<LivingEntity> enemies) {
