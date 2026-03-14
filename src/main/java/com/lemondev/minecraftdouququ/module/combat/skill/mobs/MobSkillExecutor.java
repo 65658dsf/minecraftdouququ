@@ -258,14 +258,7 @@ public final class MobSkillExecutor {
         mobUnits.put(Identifier.of("minecraft", "zombie_horse"), new zombie_horse(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "skeleton_horse"), new skeleton_horse(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "camel"), new camel(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "salmon"), new salmon(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "tropical_fish"), new tropical_fish(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "cod"), new cod(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "squid"), new squid(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "glow_squid"), new glow_squid(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "axolotl"), new axolotl(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "frog"), new frog(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "tadpole"), new tadpole(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "turtle"), new turtle(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "allay"), new allay(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "sniffer"), new sniffer(commonFunctions));
