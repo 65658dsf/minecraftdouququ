@@ -301,7 +301,8 @@ public final class CombatRuntime {
     }
 
     public void startDuel(ServerPlayerEntity starter) {
-        DuelSnapshot snapshot = duelSnapshot(((ServerWorld) starter.getEntityWorld()).getServer());
+        MinecraftServer server = ((ServerWorld) starter.getEntityWorld()).getServer();
+        DuelSnapshot snapshot = duelSnapshot(server);
         if (snapshot.redAlive() == 0 && snapshot.blueAlive() == 0) {
             starter.sendMessage(Text.literal("当前没有已标记阵营的生物").formatted(Formatting.RED), true);
             return;
@@ -312,8 +313,10 @@ public final class CombatRuntime {
             lastWinnerFactionId = null;
             previousRedAlive = 0;
             previousBlueAlive = 0;
+            applyFactionMobAi(server, false);
             return;
         }
+        applyFactionMobAi(server, true);
         duelStarted = true;
         lastWinnerFactionId = null;
         previousRedAlive = snapshot.redAlive();
@@ -332,6 +335,7 @@ public final class CombatRuntime {
         growthConfigService.applyGrowthStats(livingEntity, state.star());
         dataStore.markDirty();
         applyFactionVisual(livingEntity, faction);
+        setEntityAiEnabled(livingEntity, false);
         Text message = Text.literal("已标记 " + livingEntity.getType().getName().getString() + " 为" + faction.displayName()).formatted(faction.color());
         operator.sendMessage(message, true);
     }
@@ -370,6 +374,7 @@ public final class CombatRuntime {
             Entity entity = findEntity(((ServerWorld) operator.getEntityWorld()).getServer(), entityUuid);
             if (entity instanceof LivingEntity living) {
                 clearFactionVisual(living);
+                setEntityAiEnabled(living, true);
                 cleared++;
             }
         }
@@ -481,10 +486,12 @@ public final class CombatRuntime {
             if (previousRedAlive > 0 && previousBlueAlive > 0 && !DRAW_RESULT_ID.equals(lastWinnerFactionId)) {
                 duelStarted = false;
                 lastWinnerFactionId = DRAW_RESULT_ID;
+                applyFactionMobAi(server, false);
                 server.getPlayerManager().broadcast(Text.literal("阵营决斗结束，结果：平局").formatted(Formatting.GRAY), false);
             } else {
                 duelStarted = false;
                 lastWinnerFactionId = null;
+                applyFactionMobAi(server, false);
             }
             previousRedAlive = 0;
             previousBlueAlive = 0;
@@ -649,6 +656,7 @@ public final class CombatRuntime {
         state.setStar(growthConfigService.clampStar(summon, state.star()));
         growthConfigService.applyGrowthStats(summon, state.star());
         applyFactionVisual(summon, Faction.fromId(ownerFactionId));
+        setEntityAiEnabled(summon, duelStarted);
         dataStore.markDirty();
     }
 
@@ -683,6 +691,7 @@ public final class CombatRuntime {
             return;
         }
         duelStarted = false;
+        applyFactionMobAi(server, false);
         lastWinnerFactionId = winner.id();
         Text message = Text.literal("阵营决斗结束，胜者：" + winner.displayName()).formatted(winner.color());
         server.getPlayerManager().broadcast(message, false);
@@ -739,6 +748,7 @@ public final class CombatRuntime {
             state.setStar(growthConfigService.clampStar(living, state.star()));
             growthConfigService.applyGrowthStats(living, state.star());
             applyFactionVisual(living, Faction.fromId(entry.getValue()));
+            setEntityAiEnabled(living, duelStarted);
         }
         dataStore.markDirty();
     }
@@ -760,6 +770,7 @@ public final class CombatRuntime {
     }
 
     public void resetAll(MinecraftServer server) {
+        applyFactionMobAi(server, true);
         dataStore.resetAll();
         duelStarted = false;
         lastWinnerFactionId = null;
@@ -829,5 +840,24 @@ public final class CombatRuntime {
     }
 
     private record FactionEntity(LivingEntity entity, Faction faction) {
+    }
+
+    private void applyFactionMobAi(MinecraftServer server, boolean aiEnabled) {
+        for (UUID entityUuid : dataStore.allEntityFactions().keySet()) {
+            Entity entity = findEntity(server, entityUuid);
+            if (entity instanceof LivingEntity living) {
+                setEntityAiEnabled(living, aiEnabled);
+            }
+        }
+    }
+
+    private void setEntityAiEnabled(LivingEntity entity, boolean aiEnabled) {
+        if (!(entity instanceof MobEntity mobEntity)) {
+            return;
+        }
+        mobEntity.setAiDisabled(!aiEnabled);
+        if (!aiEnabled) {
+            clearCombatTarget(mobEntity);
+        }
     }
 }

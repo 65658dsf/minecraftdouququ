@@ -13,8 +13,8 @@
     "starUpRule": "每击杀敌方阵营生物升1星",
     "killRequiredPerStar": 1,
     "growth": {
-      "healthPerStar": 0.20,
-      "attackPerStar": 0.10,
+      "healthPerStar": 0.2,
+      "attackPerStar": 0.1,
       "skillPowerPerStar": 0.12
     },
     "starValues": [
@@ -41,6 +41,7 @@
   "skills": [
     {
       "name": "冲撞拱泥",
+      "id": "czgl",
       "type": "主动",
       "cooldown": 10,
       "triggerCondition": "自动触发",
@@ -51,6 +52,7 @@
     },
     {
       "name": "厚皮脂肪",
+      "id": "hpzf",
       "type": "被动",
       "cooldown": 0,
       "triggerCondition": "常驻",
@@ -61,6 +63,7 @@
     },
     {
       "name": "饱食成长",
+      "id": "bscz",
       "type": "被动",
       "cooldown": 0,
       "triggerCondition": "升星时",

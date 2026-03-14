@@ -41,6 +41,7 @@
   "skills": [
     {
       "name": "羊毛护盾",
+      "id": "ymhd",
       "type": "主动",
       "cooldown": 12,
       "triggerCondition": "自动触发",
@@ -51,6 +52,7 @@
     },
     {
       "name": "静电绒毛",
+      "id": "jdrm",
       "type": "被动",
       "cooldown": 0,
       "triggerCondition": "受击时",
@@ -61,6 +63,7 @@
     },
     {
       "name": "彩虹变色",
+      "id": "chbs",
       "type": "被动",
       "cooldown": 0,
       "triggerCondition": "升星时",
