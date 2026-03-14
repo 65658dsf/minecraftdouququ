@@ -38,11 +38,13 @@ public final class MobSkillExecutor {
     private final Map<Identifier, mob_skill_unit> mobUnits = new HashMap<>();
     private final Map<Identifier, List<SkillDefinition>> mobSkills = new HashMap<>();
     private final Map<String, mob_skill_handler> skillHandlers = new HashMap<>();
+    private final Map<String, SkillDefinition> skillDefinitionsById = new HashMap<>();
     private final Map<String, Long> cooldowns = new HashMap<>();
     private final Map<UUID, Integer> lifeShieldCounter = new HashMap<>();
 
     public void initialize() {
         mobSkills.clear();
+        skillDefinitionsById.clear();
         initializeUnits();
         initializeSkillHandlers();
         Optional<Path> root = FabricLoader.getInstance()
@@ -61,6 +63,12 @@ public final class MobSkillExecutor {
                     }
                     List<SkillDefinition> defs = parseSkillDefinitions(rootObj.getAsJsonArray("skills"));
                     mobSkills.put(mobId, defs);
+                    for (SkillDefinition def : defs) {
+                        if (def.id() == null || def.id().isBlank()) {
+                            continue;
+                        }
+                        skillDefinitionsById.putIfAbsent(def.id(), def);
+                    }
                 } catch (Exception e) {
                     MinecraftDouququMod.LOGGER.warn("读取技能配置失败: {}", path, e);
                 }
@@ -249,6 +257,38 @@ public final class MobSkillExecutor {
         }
     }
 
+    public boolean castSkillById(MinecraftServer server, LivingEntity caster, LivingEntity target, String skillId, long currentTick) {
+        mob_skill_handler handler = skillHandlers.get(skillId);
+        if (handler == null) {
+            return false;
+        }
+        SkillDefinition definition = skillDefinitionsById.getOrDefault(
+                skillId,
+                new SkillDefinition(skillId, skillId, "主动", "命令触发", 0, "", ""));
+        List<LivingEntity> allies = List.of(caster);
+        List<LivingEntity> enemies = target == null ? collectNearbyEnemies(caster, 20.0D) : List.of(target);
+        LivingEntity enemy = target != null && target.isAlive() ? target : findEnemy(caster, enemies);
+        boolean success = handler.onActive(server, commonFunctions, caster, allies, enemy, definition.effect(), definition.damageFormula(), currentTick);
+        if (!success) {
+            success = handler.onStarUp(server, commonFunctions, caster, allies, enemies, definition.effect(), definition.damageFormula(), currentTick);
+        }
+        if (!success) {
+            handler.onTick(server, commonFunctions, caster, allies, enemies, definition.effect(), definition.damageFormula(), currentTick);
+            success = true;
+        }
+        if (success) {
+            String skillName = definition.name() == null || definition.name().isBlank() ? skillId : definition.name();
+            broadcast(server, caster, skillName, Formatting.AQUA);
+        }
+        return success;
+    }
+
+    public List<String> getAvailableSkillIds() {
+        List<String> ids = new ArrayList<>(skillHandlers.keySet());
+        ids.sort(String::compareTo);
+        return ids;
+    }
+
     private void initializeUnits() {
         mobUnits.clear();
         mobUnits.put(Identifier.of("minecraft", "rabbit"), new rabbit(commonFunctions));
@@ -352,6 +392,18 @@ public final class MobSkillExecutor {
             }
         }
         return nearest;
+    }
+
+    private List<LivingEntity> collectNearbyEnemies(LivingEntity caster, double range) {
+        List<LivingEntity> result = new ArrayList<>();
+        double rangeSquared = range * range;
+        for (LivingEntity entity : caster.getEntityWorld().getEntitiesByClass(LivingEntity.class, caster.getBoundingBox().expand(range), living -> living != caster && living.isAlive())) {
+            if (caster.squaredDistanceTo(entity) > rangeSquared) {
+                continue;
+            }
+            result.add(entity);
+        }
+        return result;
     }
 
     private String cooldownKey(LivingEntity entity, String skillName) {

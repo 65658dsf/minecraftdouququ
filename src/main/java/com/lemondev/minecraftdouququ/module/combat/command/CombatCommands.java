@@ -1,12 +1,16 @@
 package com.lemondev.minecraftdouququ.module.combat.command;
 
 import com.lemondev.minecraftdouququ.module.combat.runtime.CombatRuntime;
+import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.command.CommandSource;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -35,6 +39,13 @@ public final class CombatCommands {
                                 .executes(CombatCommands::duelStatus))
                         .then(CommandManager.literal("power")
                                 .executes(CombatCommands::duelPower)))
+                .then(CommandManager.literal("skill")
+                        .then(CommandManager.literal("cast")
+                                .then(CommandManager.argument("id", StringArgumentType.word())
+                                        .suggests((context, builder) -> CommandSource.suggestMatching(SkillRegistry.get().allSkillIds(), builder))
+                                        .executes(CombatCommands::castSkillSelf)
+                                        .then(CommandManager.argument("target", EntityArgumentType.entity())
+                                                .executes(CombatCommands::castSkillTarget)))))
                 .then(CommandManager.literal("config")
                         .then(CommandManager.literal("reload")
                                 .executes(CombatCommands::reloadConfig))));
@@ -101,6 +112,48 @@ public final class CombatCommands {
                 "已热重载成长配置 - 生物配置: " + report.loadedProfiles()
                         + "，管理员覆盖: " + report.adminOverrides()
                         + "，管理员配置启用: " + (report.adminConfigEnabled() ? "是" : "否")), true);
+        return 1;
+    }
+
+    private static int castSkillSelf(CommandContext<ServerCommandSource> context) {
+        if (!(context.getSource().getEntity() instanceof ServerPlayerEntity player)) {
+            context.getSource().sendError(Text.literal("该指令仅支持玩家执行"));
+            return 0;
+        }
+        String skillId = StringArgumentType.getString(context, "id");
+        boolean success = SkillRegistry.get().castSkillById(context.getSource().getServer(), player, null, skillId);
+        if (!success) {
+            context.getSource().sendError(Text.literal("技能释放失败或技能ID不存在: " + skillId));
+            return 0;
+        }
+        context.getSource().sendFeedback(() -> Text.literal("已释放技能: " + skillId), false);
+        return 1;
+    }
+
+    private static int castSkillTarget(CommandContext<ServerCommandSource> context) {
+        if (!(context.getSource().getEntity() instanceof ServerPlayerEntity player)) {
+            context.getSource().sendError(Text.literal("该指令仅支持玩家执行"));
+            return 0;
+        }
+        String skillId = StringArgumentType.getString(context, "id");
+        LivingEntity target;
+        try {
+            var entity = EntityArgumentType.getEntity(context, "target");
+            if (!(entity instanceof LivingEntity livingEntity)) {
+                context.getSource().sendError(Text.literal("目标必须是生物实体"));
+                return 0;
+            }
+            target = livingEntity;
+        } catch (CommandSyntaxException e) {
+            context.getSource().sendError(Text.literal("目标实体解析失败"));
+            return 0;
+        }
+        boolean success = SkillRegistry.get().castSkillById(context.getSource().getServer(), player, target, skillId);
+        if (!success) {
+            context.getSource().sendError(Text.literal("技能释放失败或技能ID不存在: " + skillId));
+            return 0;
+        }
+        context.getSource().sendFeedback(() -> Text.literal("已释放技能: " + skillId), false);
         return 1;
     }
 }

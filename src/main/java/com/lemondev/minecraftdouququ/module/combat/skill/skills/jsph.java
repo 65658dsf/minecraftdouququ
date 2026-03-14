@@ -66,10 +66,14 @@ public final class jsph implements mob_skill_handler {
             String damageFormula,
             long currentTick
     ) {
+        if (!GLOBAL_SHOULDER_BOUND.containsKey(target.getUuid())) {
+            return false;
+        }
         GLOBAL_SHOULDER_BOUND.remove(target.getUuid());
         GLOBAL_REBIND_COOLDOWN.put(target.getUuid(), currentTick + REBIND_COOLDOWN_TICKS);
         target.setNoGravity(false);
-        return false;
+        target.setVelocity(0.0D, 0.0D, 0.0D);
+        return true;
     }
 
     private void bindHighestAttackAlly(LivingEntity caster, List<LivingEntity> allies) {

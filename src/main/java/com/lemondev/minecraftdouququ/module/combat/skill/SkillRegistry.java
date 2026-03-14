@@ -45,6 +45,14 @@ public final class SkillRegistry {
         mobSkillExecutor.onStarUp(server, entity, allies, enemies, server.getTicks());
     }
 
+    public boolean castSkillById(MinecraftServer server, LivingEntity caster, LivingEntity target, String skillId) {
+        return mobSkillExecutor.castSkillById(server, caster, target, skillId, server.getTicks());
+    }
+
+    public List<String> allSkillIds() {
+        return mobSkillExecutor.getAvailableSkillIds();
+    }
+
     private LivingEntity findNearestEnemy(LivingEntity source, List<LivingEntity> enemies) {
         LivingEntity nearest = null;
         double nearestDistance = Double.MAX_VALUE;
