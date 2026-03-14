@@ -89,12 +89,12 @@ public final class tsyj implements mob_skill_handler {
             double pz = aura.centerZ() + Math.sin(angle) * 0.35D;
             world.spawnParticles(ParticleTypes.GLOW, px, aura.centerY() + 0.35D, pz, 1, 0.01D, 0.01D, 0.01D, 0.0D);
         }
-        int points = 40;
+        int points = 72;
         for (int i = 0; i < points; i++) {
             double angle = Math.PI * 2.0D * i / points;
             double px = aura.centerX() + Math.cos(angle) * HEAL_RANGE;
             double pz = aura.centerZ() + Math.sin(angle) * HEAL_RANGE;
-            world.spawnParticles(ParticleTypes.WHITE_ASH, px, aura.centerY(), pz, 1, 0.01D, 0.01D, 0.01D, 0.0D);
+            world.spawnParticles(ParticleTypes.CLOUD, px, aura.centerY() + 0.05D, pz, 2, 0.02D, 0.01D, 0.02D, 0.0D);
         }
     }
 

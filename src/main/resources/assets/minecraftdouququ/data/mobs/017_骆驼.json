@@ -46,7 +46,7 @@
       "cooldown": 10,
       "triggerCondition": "自动触发",
       "description": "向前猛冲一段距离。",
-      "damageFormula": "星级*0.5*基础攻击*1.4",
+      "damageFormula": "基础攻击*1.4",
       "skillBackground": "骆驼拥有冲刺跳跃的能力，可以跨越峡谷。",
       "effect": "向前冲刺并撞开路径上的敌人，造成伤害和击退"
     },

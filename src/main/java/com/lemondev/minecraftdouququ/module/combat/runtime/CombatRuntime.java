@@ -23,9 +23,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -68,6 +70,7 @@ public final class CombatRuntime {
     private boolean duelStarted;
     private int previousRedAlive;
     private int previousBlueAlive;
+    private int skillDamageContextDepth;
 
     private CombatRuntime() {
     }
@@ -106,6 +109,10 @@ public final class CombatRuntime {
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> onLeftClickBlock(player, world, hand));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onLeftClickEntity(player, world, hand, entity));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+            String targetFaction = dataStore.getEntityFaction(entity.getUuid()).orElse(null);
+            if (targetFaction != null && shouldIgnoreFactionEnvironmentalDamage(source)) {
+                return false;
+            }
             Entity attacker = source.getAttacker();
             if (!(attacker instanceof LivingEntity livingAttacker)) {
                 return true;
@@ -117,7 +124,6 @@ public final class CombatRuntime {
             if (attackerFaction == null) {
                 return true;
             }
-            String targetFaction = dataStore.getEntityFaction(entity.getUuid()).orElse(null);
             if (targetFaction == null) {
                 return true;
             }
@@ -397,6 +403,7 @@ public final class CombatRuntime {
 
     private void driveFactionDuel(MinecraftServer server) {
         skillRegistry.tickGlobal(server);
+        tickFactionEnvironmentalProtection(server);
         if (!duelStarted) {
             return;
         }
@@ -430,7 +437,7 @@ public final class CombatRuntime {
                     skillKillWatch.add(enemy);
                 }
             }
-            skillRegistry.tickAutoSkills(server, entry.entity(), entry.faction(), nearbyAllies, nearbyEnemies);
+            runWithSkillDamageContext(() -> skillRegistry.tickAutoSkills(server, entry.entity(), entry.faction(), nearbyAllies, nearbyEnemies));
             for (LivingEntity enemy : skillKillWatch) {
                 if (!enemy.isAlive()) {
                     onEntityKill(server, entry.entity(), enemy);
@@ -640,6 +647,42 @@ public final class CombatRuntime {
             return fallback;
         }
         return instance.getValue();
+    }
+
+    private boolean shouldIgnoreFactionEnvironmentalDamage(DamageSource source) {
+        if (skillDamageContextDepth > 0) {
+            return false;
+        }
+        if (source.getAttacker() != null) {
+            return false;
+        }
+        return source.isIn(DamageTypeTags.IS_FIRE)
+                || source.isIn(DamageTypeTags.IS_FREEZING)
+                || source.isIn(DamageTypeTags.IS_LIGHTNING);
+    }
+
+    private void tickFactionEnvironmentalProtection(MinecraftServer server) {
+        for (UUID entityUuid : dataStore.allEntityFactions().keySet()) {
+            Entity entity = findEntity(server, entityUuid);
+            if (!(entity instanceof LivingEntity living) || !living.isAlive()) {
+                continue;
+            }
+            if (living.isOnFire()) {
+                living.extinguish();
+            }
+            if (living.getFrozenTicks() > 0) {
+                living.setFrozenTicks(0);
+            }
+        }
+    }
+
+    private void runWithSkillDamageContext(Runnable action) {
+        skillDamageContextDepth++;
+        try {
+            action.run();
+        } finally {
+            skillDamageContextDepth = Math.max(0, skillDamageContextDepth - 1);
+        }
     }
 
     private Entity findEntity(MinecraftServer server, UUID uuid) {

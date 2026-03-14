@@ -291,12 +291,9 @@ public final class MobSkillExecutor {
 
     private void initializeUnits() {
         mobUnits.clear();
-        mobUnits.put(Identifier.of("minecraft", "rabbit"), new rabbit(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "zombie_horse"), new zombie_horse(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "skeleton_horse"), new skeleton_horse(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "turtle"), new turtle(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "sniffer"), new sniffer(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "strider"), new strider(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "villager"), new villager(commonFunctions));
         mobUnits.put(Identifier.of("minecraft", "wandering_trader"), new wandering_trader(commonFunctions));
     }
@@ -348,6 +345,15 @@ public final class MobSkillExecutor {
         skillHandlers.put("sdmf", new sdmf());
         skillHandlers.put("jsph", new jsph());
         skillHandlers.put("pdsj", new pdsj());
+        skillHandlers.put("ydzl", new ydzl());
+        skillHandlers.put("xyj", new xyj());
+        skillHandlers.put("ssbn", new ssbn());
+        skillHandlers.put("jdxb", new jdxb());
+        skillHandlers.put("pdsq", new pdsq());
+        skillHandlers.put("ygfs", new ygfs());
+        skillHandlers.put("rlcj", new rlcj());
+        skillHandlers.put("ryxz", new ryxz());
+        skillHandlers.put("gyjd", new gyjd());
     }
 
     private void applyEffectOnEnemies(String effectText, List<LivingEntity> enemies) {

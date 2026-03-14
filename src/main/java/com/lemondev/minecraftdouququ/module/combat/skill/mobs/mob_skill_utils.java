@@ -1,6 +1,5 @@
 package com.lemondev.minecraftdouququ.module.combat.skill.mobs;
 
-import com.lemondev.minecraftdouququ.module.combat.runtime.CombatRuntime;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
 import java.util.Map;
@@ -56,8 +55,7 @@ public final class mob_skill_utils {
     }
 
     public static float withStarCoefficient(LivingEntity source, float rawDamage) {
-        int star = Math.max(1, CombatRuntime.get().getEntityStar(source.getUuid()));
-        return Math.max(1.0F, rawDamage * star);
+        return Math.max(1.0F, rawDamage);
     }
 
     public static boolean clearNegative(LivingEntity entity) {

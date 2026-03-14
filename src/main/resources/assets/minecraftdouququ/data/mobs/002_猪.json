@@ -46,7 +46,7 @@
       "cooldown": 10,
       "triggerCondition": "自动触发",
       "description": "向敌人发起冲撞，扬起泥土干扰视线。",
-      "damageFormula": "星级*0.5*基础攻击*1.5",
+      "damageFormula": "基础攻击*1.5",
       "skillBackground": "猪喜欢在泥土中打滚，冲撞时会带起泥浆。",
       "effect": "对目标造成伤害并使其命中率降低30%，持续3秒"
     },
