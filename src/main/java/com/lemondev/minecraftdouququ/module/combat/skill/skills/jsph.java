@@ -31,11 +31,13 @@ public final class jsph implements mob_skill_handler {
     ) {
         long cooldownEnd = GLOBAL_REBIND_COOLDOWN.getOrDefault(caster.getUuid(), 0L);
         if (currentTick < cooldownEnd) {
+            restoreGravity(caster);
             return false;
         }
         bindHighestAttackAlly(caster, allies);
         UUID hostId = GLOBAL_SHOULDER_BOUND.get(caster.getUuid());
         if (hostId == null) {
+            restoreGravity(caster);
             return false;
         }
         if (!(caster.getEntityWorld() instanceof ServerWorld world)) {
@@ -45,7 +47,7 @@ public final class jsph implements mob_skill_handler {
         if (!(host instanceof LivingEntity hostLiving) || !hostLiving.isAlive()) {
             GLOBAL_SHOULDER_BOUND.remove(caster.getUuid());
             GLOBAL_REBIND_COOLDOWN.put(caster.getUuid(), currentTick + REBIND_COOLDOWN_TICKS);
-            caster.setNoGravity(false);
+            restoreGravity(caster);
             return false;
         }
         moveToShoulder(caster, hostLiving);
@@ -71,8 +73,7 @@ public final class jsph implements mob_skill_handler {
         }
         GLOBAL_SHOULDER_BOUND.remove(target.getUuid());
         GLOBAL_REBIND_COOLDOWN.put(target.getUuid(), currentTick + REBIND_COOLDOWN_TICKS);
-        target.setNoGravity(false);
-        target.setVelocity(0.0D, 0.0D, 0.0D);
+        releaseMotion(target);
         return true;
     }
 
@@ -83,7 +84,7 @@ public final class jsph implements mob_skill_handler {
         LivingEntity best = null;
         double bestAttack = Double.NEGATIVE_INFINITY;
         for (LivingEntity ally : allies) {
-            if (!ally.isAlive()) {
+            if (!ally.isAlive() || ally == caster) {
                 continue;
             }
             var attackAttr = ally.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
@@ -114,7 +115,7 @@ public final class jsph implements mob_skill_handler {
             if (host.getEntityWorld() instanceof ServerWorld world) {
                 var entity = world.getEntity(parrotId);
                 if (entity instanceof LivingEntity parrot) {
-                    parrot.setNoGravity(false);
+                    releaseMotion(parrot);
                 }
             }
         }
@@ -126,5 +127,14 @@ public final class jsph implements mob_skill_handler {
         parrot.setNoGravity(true);
         parrot.setVelocity(0.0D, 0.0D, 0.0D);
         parrot.refreshPositionAndAngles(host.getX() + sideOffset, y, host.getZ(), host.getYaw(), parrot.getPitch());
+    }
+
+    private static void releaseMotion(LivingEntity entity) {
+        entity.setNoGravity(false);
+        entity.setVelocity(0.0D, 0.0D, 0.0D);
+    }
+
+    private static void restoreGravity(LivingEntity entity) {
+        entity.setNoGravity(false);
     }
 }
