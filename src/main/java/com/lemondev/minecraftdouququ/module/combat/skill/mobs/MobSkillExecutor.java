@@ -94,7 +94,9 @@ public final class MobSkillExecutor {
         }
         List<SkillDefinition> definitions = getSkills(caster);
         for (SkillDefinition definition : definitions) {
-            if (!definition.trigger().contains("常驻") && !definition.trigger().contains("未攻击时")) {
+            if (!definition.trigger().contains("常驻")
+                    && !definition.trigger().contains("未攻击时")
+                    && !definition.trigger().contains("未受击时")) {
                 continue;
             }
             mob_skill_handler handler = skillHandlers.get(definition.id());
@@ -136,7 +138,8 @@ public final class MobSkillExecutor {
         }
         List<SkillDefinition> definitions = getSkills(target);
         for (SkillDefinition definition : definitions) {
-            if (!"被动".equals(definition.type())) {
+            boolean hitTriggered = definition.trigger().contains("受击时") || definition.trigger().contains("生命低于");
+            if (!"被动".equals(definition.type()) && !hitTriggered) {
                 continue;
             }
             mob_skill_handler handler = skillHandlers.get(definition.id());
@@ -291,11 +294,6 @@ public final class MobSkillExecutor {
 
     private void initializeUnits() {
         mobUnits.clear();
-        mobUnits.put(Identifier.of("minecraft", "zombie_horse"), new zombie_horse(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "skeleton_horse"), new skeleton_horse(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "turtle"), new turtle(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "villager"), new villager(commonFunctions));
-        mobUnits.put(Identifier.of("minecraft", "wandering_trader"), new wandering_trader(commonFunctions));
     }
 
     private void initializeSkillHandlers() {
@@ -354,6 +352,21 @@ public final class MobSkillExecutor {
         skillHandlers.put("rlcj", new rlcj());
         skillHandlers.put("ryxz", new ryxz());
         skillHandlers.put("gyjd", new gyjd());
+        skillHandlers.put("whcz", new whcz());
+        skillHandlers.put("sebj", new sebj());
+        skillHandlers.put("sqhh", new sqhh());
+        skillHandlers.put("ljxj", new ljxj());
+        skillHandlers.put("gjqy", new gjqy());
+        skillHandlers.put("sqsj", new sqsj());
+        skillHandlers.put("skfy", new skfy());
+        skillHandlers.put("sgys", new sgys());
+        skillHandlers.put("czcf", new czcf());
+        skillHandlers.put("jjyj", new jjyj());
+        skillHandlers.put("tgjw", new tgjw());
+        skillHandlers.put("czyx", new czyx());
+        skillHandlers.put("ysys", new ysys());
+        skillHandlers.put("xsyt", new xsyt());
+        skillHandlers.put("jbhh", new jbhh());
     }
 
     private void applyEffectOnEnemies(String effectText, List<LivingEntity> enemies) {
