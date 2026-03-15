@@ -68,9 +68,9 @@
       "cooldown": 0,
       "triggerCondition": "升星时",
       "description": "升星时羊毛如jeb_般闪烁，赋予队友随机增益。",
-      "damageFormula": "无",
+      "damageFormula": "随机增益三选一：伤害减免10%/伤害提升10%/攻速提升10%",
       "skillBackground": "命名牌jeb_会让羊变色，是Minecraft的经典彩蛋。",
-      "effect": "使己方全体获得随机增益（抗性/力量/速度）之一，持续6秒"
+      "effect": "使己方全体随机获得一种增益（伤害减免10%/伤害提升10%/攻速提升10%）持续6秒"
     }
   ],
   "story": "绵羊是保护型辅助，通过护盾保护残血队友，并在升星时提供群体增益。"

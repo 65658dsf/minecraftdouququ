@@ -53,6 +53,14 @@ public final class SkillRegistry {
         return mobSkillExecutor.getAvailableSkillIds();
     }
 
+    public double critChanceBuffPercent(LivingEntity entity, long currentTick) {
+        return mobSkillExecutor.getCritChanceBuffPercent(entity, currentTick);
+    }
+
+    public double critDamageBuffPercent(LivingEntity entity, long currentTick) {
+        return mobSkillExecutor.getCritDamageBuffPercent(entity, currentTick);
+    }
+
     private LivingEntity findNearestEnemy(LivingEntity source, List<LivingEntity> enemies) {
         LivingEntity nearest = null;
         double nearestDistance = Double.MAX_VALUE;

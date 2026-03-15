@@ -34,7 +34,8 @@ public final class ydzl implements mob_skill_handler {
         if (bestAlly == null) {
             return false;
         }
-        commonFunctions.applyAttackBuffPercent(bestAlly, 0.2D, 4, currentTick);
+        commonFunctions.applyCritChanceBuffPercent(bestAlly, 0.1D, 4, currentTick);
+        commonFunctions.applyCritDamageBuffPercent(bestAlly, 0.2D, 4, currentTick);
         return true;
     }
 }

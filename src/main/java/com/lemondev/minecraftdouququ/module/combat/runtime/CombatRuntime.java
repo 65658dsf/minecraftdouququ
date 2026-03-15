@@ -8,7 +8,9 @@ import com.lemondev.minecraftdouququ.module.combat.faction.Faction;
 import com.lemondev.minecraftdouququ.module.combat.item.CombatItems;
 import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.chbs;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.jsph;
+import com.lemondev.minecraftdouququ.module.combat.skill.mobs.mob_skill_utils;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.summon_tracker;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -362,6 +364,7 @@ public final class CombatRuntime {
         MobCombatState state = dataStore.getOrCreateEntityState(entity.getUuid());
         state.setStar(growthConfigService.clampStar(livingEntity, state.star()));
         growthConfigService.applyGrowthStats(livingEntity, state.star());
+        restoreEntityStateOnFactionAssign(livingEntity);
         dataStore.markDirty();
         applyFactionVisual(livingEntity, faction);
         setEntityAiEnabled(livingEntity, false);
@@ -486,6 +489,13 @@ public final class CombatRuntime {
                 float attackDamage = (float) safeAttribute(entry.entity(), EntityAttributes.ATTACK_DAMAGE, 1.0D);
                 int star = Math.max(1, getEntityStar(entry.entity().getUuid()));
                 float finalDamage = (attackDamage > 0 ? attackDamage : 1.0F) * star;
+                double critChance = skillRegistry.critChanceBuffPercent(entry.entity(), server.getTicks());
+                if (entry.entity().getRandom().nextDouble() < Math.max(0.0D, Math.min(1.0D, critChance))) {
+                    double critDamageBonus = skillRegistry.critDamageBuffPercent(entry.entity(), server.getTicks());
+                    double critMultiplier = Math.max(1.0D, 1.5D + critDamageBonus);
+                    finalDamage = (float) (finalDamage * critMultiplier);
+                }
+                finalDamage = chbs.applyDamageReduction(enemy, finalDamage, server.getTicks());
                 if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
                     Faction enemyFaction = active.get(enemy.getUuid()) != null ? active.get(enemy.getUuid()).faction() : entry.faction();
                     List<LivingEntity> enemyAllies = collectNearbyAllies(enemy, enemyFaction, active.values());
@@ -726,9 +736,18 @@ public final class CombatRuntime {
         MobCombatState state = dataStore.getOrCreateEntityState(summon.getUuid());
         state.setStar(growthConfigService.clampStar(summon, state.star()));
         growthConfigService.applyGrowthStats(summon, state.star());
+        restoreEntityStateOnFactionAssign(summon);
         applyFactionVisual(summon, Faction.fromId(ownerFactionId));
         setEntityAiEnabled(summon, duelStarted);
         dataStore.markDirty();
+    }
+
+    private void restoreEntityStateOnFactionAssign(LivingEntity entity) {
+        entity.setHealth(entity.getMaxHealth());
+        mob_skill_utils.clearNegative(entity);
+        if (entity.getFrozenTicks() > 0) {
+            entity.setFrozenTicks(0);
+        }
     }
 
     public void unbindSummonFaction(UUID summonUuid) {

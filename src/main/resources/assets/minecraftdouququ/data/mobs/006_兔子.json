@@ -46,9 +46,9 @@
       "cooldown": 9,
       "triggerCondition": "自动触发",
       "description": "分享跳跃技巧，让队友更加灵活。",
-      "damageFormula": "无",
+      "damageFormula": "暴击率+10%，暴击伤害+20%",
       "skillBackground": "兔子腿可以酿造跳跃药水。",
-      "effect": "使攻击力最高的友军暴击率提升20%，持续4秒"
+      "effect": "使攻击力最高的友军暴击率提升10%，暴击伤害提升20%，持续4秒"
     },
     {
       "id": "xyj",

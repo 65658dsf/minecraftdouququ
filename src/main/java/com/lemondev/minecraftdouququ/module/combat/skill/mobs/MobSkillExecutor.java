@@ -81,6 +81,7 @@ public final class MobSkillExecutor {
     public void tickGlobal(MinecraftServer server, long currentTick) {
         commonFunctions.tick(currentTick);
         summon_tracker.tick(server, currentTick);
+        chbs.tickRainbow(server, currentTick);
         tsyj.tickAuras(server, currentTick);
         jsmy.tickAuras(server, currentTick);
     }
@@ -291,6 +292,14 @@ public final class MobSkillExecutor {
         List<String> ids = new ArrayList<>(skillHandlers.keySet());
         ids.sort(String::compareTo);
         return ids;
+    }
+
+    public double getCritChanceBuffPercent(LivingEntity entity, long currentTick) {
+        return commonFunctions.getCritChanceBuffPercent(entity.getUuid(), currentTick);
+    }
+
+    public double getCritDamageBuffPercent(LivingEntity entity, long currentTick) {
+        return commonFunctions.getCritDamageBuffPercent(entity.getUuid(), currentTick);
     }
 
     private void initializeUnits() {

@@ -15,6 +15,8 @@ public final class SkillCommonFunctions {
     private final List<HealOverTimeTask> healTasks = new ArrayList<>();
     private final Map<UUID, TimedAttributeBuff> attackBuffs = new HashMap<>();
     private final Map<UUID, TimedAttributeBuff> maxHealthBuffs = new HashMap<>();
+    private final Map<UUID, TimedScalarBuff> critChanceBuffs = new HashMap<>();
+    private final Map<UUID, TimedScalarBuff> critDamageBuffs = new HashMap<>();
 
     public void tick(long currentTick) {
         Iterator<HealOverTimeTask> healIterator = healTasks.iterator();
@@ -31,6 +33,8 @@ public final class SkillCommonFunctions {
         }
         tickTimedBuffs(currentTick, attackBuffs);
         tickTimedBuffs(currentTick, maxHealthBuffs);
+        tickTimedScalars(currentTick, critChanceBuffs);
+        tickTimedScalars(currentTick, critDamageBuffs);
     }
 
     public void applyHealPerSecond(LivingEntity target, double healPerSecond, int seconds, long currentTick) {
@@ -58,6 +62,38 @@ public final class SkillCommonFunctions {
         if (target.getHealth() > max) {
             target.setHealth((float) max);
         }
+    }
+
+    public void applyCritChanceBuffPercent(LivingEntity target, double percent, int seconds, long currentTick) {
+        applyTimedScalar(target, percent, seconds, currentTick, critChanceBuffs);
+    }
+
+    public void applyCritDamageBuffPercent(LivingEntity target, double percent, int seconds, long currentTick) {
+        applyTimedScalar(target, percent, seconds, currentTick, critDamageBuffs);
+    }
+
+    public double getCritChanceBuffPercent(UUID target, long currentTick) {
+        TimedScalarBuff buff = critChanceBuffs.get(target);
+        if (buff == null) {
+            return 0.0D;
+        }
+        if (currentTick > buff.endTick()) {
+            critChanceBuffs.remove(target);
+            return 0.0D;
+        }
+        return buff.value();
+    }
+
+    public double getCritDamageBuffPercent(UUID target, long currentTick) {
+        TimedScalarBuff buff = critDamageBuffs.get(target);
+        if (buff == null) {
+            return 0.0D;
+        }
+        if (currentTick > buff.endTick()) {
+            critDamageBuffs.remove(target);
+            return 0.0D;
+        }
+        return buff.value();
     }
 
     private void applyTimedAttributeBuff(
@@ -103,6 +139,23 @@ public final class SkillCommonFunctions {
         }
     }
 
+    private void applyTimedScalar(LivingEntity target, double percent, int seconds, long currentTick, Map<UUID, TimedScalarBuff> registry) {
+        if (!target.isAlive() || seconds <= 0 || percent == 0.0D) {
+            return;
+        }
+        registry.put(target.getUuid(), new TimedScalarBuff(percent, currentTick + (long) seconds * 20L));
+    }
+
+    private void tickTimedScalars(long currentTick, Map<UUID, TimedScalarBuff> registry) {
+        Iterator<Map.Entry<UUID, TimedScalarBuff>> iterator = registry.entrySet().iterator();
+        while (iterator.hasNext()) {
+            TimedScalarBuff buff = iterator.next().getValue();
+            if (currentTick > buff.endTick()) {
+                iterator.remove();
+            }
+        }
+    }
+
     private static final class HealOverTimeTask {
         private final LivingEntity target;
         private final float healPerSecond;
@@ -141,6 +194,12 @@ public final class SkillCommonFunctions {
             LivingEntity target,
             RegistryEntry<EntityAttribute> attribute,
             double originBase,
+            long endTick
+    ) {
+    }
+
+    private record TimedScalarBuff(
+            double value,
             long endTick
     ) {
     }
