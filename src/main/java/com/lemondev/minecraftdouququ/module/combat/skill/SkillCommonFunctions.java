@@ -14,6 +14,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 public final class SkillCommonFunctions {
     private final List<HealOverTimeTask> healTasks = new ArrayList<>();
     private final Map<UUID, TimedAttributeBuff> attackBuffs = new HashMap<>();
+    private final Map<UUID, TimedAttributeBuff> defenseBuffs = new HashMap<>();
     private final Map<UUID, TimedAttributeBuff> maxHealthBuffs = new HashMap<>();
     private final Map<UUID, TimedScalarBuff> critChanceBuffs = new HashMap<>();
     private final Map<UUID, TimedScalarBuff> critDamageBuffs = new HashMap<>();
@@ -32,6 +33,7 @@ public final class SkillCommonFunctions {
             }
         }
         tickTimedBuffs(currentTick, attackBuffs);
+        tickTimedBuffs(currentTick, defenseBuffs);
         tickTimedBuffs(currentTick, maxHealthBuffs);
         tickTimedScalars(currentTick, critChanceBuffs);
         tickTimedScalars(currentTick, critDamageBuffs);
@@ -46,6 +48,10 @@ public final class SkillCommonFunctions {
 
     public void applyAttackBuffPercent(LivingEntity target, double percent, int seconds, long currentTick) {
         applyTimedAttributeBuff(target, EntityAttributes.ATTACK_DAMAGE, percent, seconds, currentTick, attackBuffs);
+    }
+
+    public void applyDefenseBuffPercent(LivingEntity target, double percent, int seconds, long currentTick) {
+        applyTimedAttributeBuff(target, EntityAttributes.ARMOR, percent, seconds, currentTick, defenseBuffs);
     }
 
     public void applyAttackSpeedBuffPercent(LivingEntity target, double percent, int seconds) {

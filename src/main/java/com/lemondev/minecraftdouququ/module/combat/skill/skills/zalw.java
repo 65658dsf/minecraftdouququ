@@ -6,6 +6,8 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 public final class zalw implements mob_skill_handler {
     @Override
@@ -34,11 +36,17 @@ public final class zalw implements mob_skill_handler {
             return false;
         }
         int seconds = 8;
+        String buffName;
         if ((caster.getRandom().nextInt() & 1) == 0) {
             commonFunctions.applyAttackBuffPercent(highestHealthAlly, 0.3D, seconds, currentTick);
+            buffName = "伤害提升30%";
         } else {
             highestHealthAlly.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, seconds * 20, 1));
+            buffName = "防御提升30%";
         }
+        server.getPlayerManager().broadcast(
+                Text.literal(caster.getType().getName().getString() + " 的早安礼物给予了：" + buffName).formatted(Formatting.LIGHT_PURPLE),
+                false);
         return true;
     }
 }
