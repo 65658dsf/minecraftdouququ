@@ -37,7 +37,7 @@ public final class jdrm implements mob_skill_handler {
         double reflectMultiplier = extractReflectMultiplier(damageFormula, 0.3D);
         float reflectDamage = Math.max(0.0F, incomingDamage * (float) reflectMultiplier);
         if (reflectDamage > 0.0F && attacker.getEntityWorld() instanceof ServerWorld world) {
-            attacker.damage(world, target.getDamageSources().mobAttack(target), reflectDamage);
+            attacker.damage(world, target.getDamageSources().thorns(target), reflectDamage);
         }
         attacker.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, seconds * 20, 1));
         return true;

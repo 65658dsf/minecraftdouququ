@@ -55,8 +55,8 @@ public final class CombatRuntime {
     private static final double DUEL_TARGET_RANGE = 20.0D;
     private static final double DUEL_MELEE_RANGE = 2.6D;
     private static final double DUEL_MOVE_MULTIPLIER = 2.0D;
-    private static final int DAMAGE_TEXT_LIFETIME_TICKS = 20;
-    private static final int DAMAGE_TEXT_MAX_LIFETIME_TICKS = 40;
+    private static final int DAMAGE_TEXT_LIFETIME_TICKS = 50;
+    private static final int DAMAGE_TEXT_MAX_LIFETIME_TICKS = 50;
     private static final long DAMAGE_TEXT_MERGE_WINDOW_TICKS = 8L;
     private static final String DAMAGE_TEXT_ENTITY_TAG = "minecraftdouququ_damage_float";
     private static final CombatRuntime INSTANCE = new CombatRuntime();
@@ -137,23 +137,23 @@ public final class CombatRuntime {
             if (server == null) {
                 return;
             }
-            spawnDamageText(entity, damageTaken, server.getTicks(), false);
+            spawnDamageText(entity, damageTaken, server.getTicks(), detectDamageTextType(source));
         });
     }
 
-    private void spawnDamageText(LivingEntity target, float amount, long currentTick, boolean heal) {
+    private void spawnDamageText(LivingEntity target, float amount, long currentTick, DamageTextType type) {
         if (!(target.getEntityWorld() instanceof ServerWorld world)) {
             return;
         }
         DamageTextInfo old = damageTexts.get(target.getUuid());
-        if (old != null && old.heal() == heal && currentTick - old.lastUpdateTick() <= DAMAGE_TEXT_MERGE_WINDOW_TICKS) {
+        if (old != null && old.type() == type && currentTick - old.lastUpdateTick() <= DAMAGE_TEXT_MERGE_WINDOW_TICKS) {
             Entity oldEntity = world.getEntity(old.standUuid());
             if (oldEntity instanceof ArmorStandEntity stand) {
                 float mergedAmount = old.amount() + amount;
-                stand.setCustomName(Text.literal(formatDamageText(mergedAmount, heal)).formatted(colorFor(mergedAmount, heal, target)));
+                stand.setCustomName(Text.literal(formatDamageText(mergedAmount, type)).formatted(colorFor(mergedAmount, type, target)));
                 stand.refreshPositionAndAngles(target.getX(), target.getBodyY(0.95D), target.getZ(), stand.getYaw(), stand.getPitch());
                 long expireTick = Math.min(currentTick + DAMAGE_TEXT_LIFETIME_TICKS, old.hardExpireTick());
-                damageTexts.put(target.getUuid(), new DamageTextInfo(target.getUuid(), stand.getUuid(), expireTick, old.hardExpireTick(), mergedAmount, heal, currentTick));
+                damageTexts.put(target.getUuid(), new DamageTextInfo(target.getUuid(), stand.getUuid(), expireTick, old.hardExpireTick(), mergedAmount, type, currentTick));
                 return;
             }
         }
@@ -169,12 +169,12 @@ public final class CombatRuntime {
         stand.setSilent(true);
         stand.setInvulnerable(true);
         stand.addCommandTag(DAMAGE_TEXT_ENTITY_TAG);
-        stand.setCustomName(Text.literal(formatDamageText(amount, heal)).formatted(colorFor(amount, heal, target)));
+        stand.setCustomName(Text.literal(formatDamageText(amount, type)).formatted(colorFor(amount, type, target)));
         stand.setCustomNameVisible(true);
         world.spawnEntity(stand);
         long hardExpireTick = currentTick + DAMAGE_TEXT_MAX_LIFETIME_TICKS;
         long expireTick = Math.min(currentTick + DAMAGE_TEXT_LIFETIME_TICKS, hardExpireTick);
-        damageTexts.put(target.getUuid(), new DamageTextInfo(target.getUuid(), stand.getUuid(), expireTick, hardExpireTick, amount, heal, currentTick));
+        damageTexts.put(target.getUuid(), new DamageTextInfo(target.getUuid(), stand.getUuid(), expireTick, hardExpireTick, amount, type, currentTick));
     }
 
     private void tickHealTexts(MinecraftServer server, long currentTick) {
@@ -191,7 +191,7 @@ public final class CombatRuntime {
             }
             float healed = now - before;
             if (healed > 0.05F) {
-                spawnDamageText(living, healed, currentTick, true);
+                spawnDamageText(living, healed, currentTick, DamageTextType.HEAL);
             }
         }
     }
@@ -235,18 +235,40 @@ public final class CombatRuntime {
         }
     }
 
-    private String formatDamageText(float amount, boolean heal) {
-        return String.format(Locale.ROOT, "%s%.1f", heal ? "+" : "-", amount);
+    private String formatDamageText(float amount, DamageTextType type) {
+        return String.format(Locale.ROOT, "%s%.1f", type == DamageTextType.HEAL ? "+" : "-", amount);
     }
 
-    private Formatting colorFor(float amount, boolean heal, LivingEntity target) {
-        if (heal) {
+    private Formatting colorFor(float amount, DamageTextType type, LivingEntity target) {
+        if (type == DamageTextType.HEAL) {
             return Formatting.GREEN;
+        }
+        if (type == DamageTextType.POISON) {
+            return Formatting.DARK_GREEN;
+        }
+        if (type == DamageTextType.REFLECT) {
+            return Formatting.GRAY;
         }
         if (amount >= Math.max(12.0F, target.getMaxHealth() * 0.18F)) {
             return Formatting.GOLD;
         }
         return Formatting.RED;
+    }
+
+    private DamageTextType detectDamageTextType(DamageSource source) {
+        if (source != null) {
+            String name = source.getName();
+            if (name != null) {
+                String lower = name.toLowerCase(Locale.ROOT);
+                if (lower.contains("thorns") || lower.contains("reflect")) {
+                    return DamageTextType.REFLECT;
+                }
+            }
+            if (source.getAttacker() == null && "magic".equals(source.getName())) {
+                return DamageTextType.POISON;
+            }
+        }
+        return DamageTextType.DAMAGE;
     }
 
     private ActionResult onUseItem(PlayerEntity player, net.minecraft.world.World world, Hand hand) {
@@ -727,7 +749,14 @@ public final class CombatRuntime {
         return dataStore.getEntityState(entityUuid).map(MobCombatState::star).orElse(1);
     }
 
-    private record DamageTextInfo(UUID targetUuid, UUID standUuid, long expireTick, long hardExpireTick, float amount, boolean heal, long lastUpdateTick) {
+    private record DamageTextInfo(UUID targetUuid, UUID standUuid, long expireTick, long hardExpireTick, float amount, DamageTextType type, long lastUpdateTick) {
+    }
+
+    private enum DamageTextType {
+        DAMAGE,
+        HEAL,
+        POISON,
+        REFLECT
     }
 
     private void announceWinner(MinecraftServer server, int redAlive, int blueAlive) {
@@ -747,6 +776,9 @@ public final class CombatRuntime {
     }
 
     private void onEntityKill(MinecraftServer server, LivingEntity killer, LivingEntity victim) {
+        Text killText = Text.literal(victim.getType().getName().getString() + " 被 " + killer.getType().getName().getString() + " 击杀")
+                .formatted(Formatting.GRAY);
+        server.getPlayerManager().broadcast(killText, false);
         dataStore.removeEntityFaction(victim.getUuid());
         MobCombatState killerState = dataStore.getOrCreateEntityState(killer.getUuid());
         killerState.addKill();

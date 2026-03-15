@@ -82,6 +82,7 @@ public final class MobSkillExecutor {
         commonFunctions.tick(currentTick);
         summon_tracker.tick(server, currentTick);
         tsyj.tickAuras(server, currentTick);
+        jsmy.tickAuras(server, currentTick);
     }
 
     public boolean tickActiveSkills(MinecraftServer server, LivingEntity caster, List<LivingEntity> allies, LivingEntity enemy, long currentTick) {

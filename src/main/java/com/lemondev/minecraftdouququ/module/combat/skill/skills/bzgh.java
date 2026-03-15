@@ -47,6 +47,9 @@ public final class bzgh implements mob_skill_handler {
             cooldownUntil.put(id, currentTick + COOLDOWN_TICKS);
             return false;
         }
+        if (currentTick % 4L == 0L) {
+            spawnRangeRing(caster);
+        }
         for (LivingEntity enemy : enemies) {
             if (!enemy.isAlive()) {
                 continue;
