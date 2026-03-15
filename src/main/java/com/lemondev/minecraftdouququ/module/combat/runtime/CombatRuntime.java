@@ -73,6 +73,8 @@ public final class CombatRuntime {
     private int previousRedAlive;
     private int previousBlueAlive;
     private int skillDamageContextDepth;
+    private DuelStats duelStats = new DuelStats();
+    private long duelStartTick;
 
     private CombatRuntime() {
     }
@@ -139,6 +141,7 @@ public final class CombatRuntime {
             if (server == null) {
                 return;
             }
+            recordDamageEvent(entity, damageTaken, source);
             spawnDamageText(entity, damageTaken, server.getTicks(), detectDamageTextType(source));
         });
     }
@@ -193,6 +196,7 @@ public final class CombatRuntime {
             }
             float healed = now - before;
             if (healed > 0.05F) {
+                recordHealEvent(living, healed);
                 spawnDamageText(living, healed, currentTick, DamageTextType.HEAL);
             }
         }
@@ -349,6 +353,8 @@ public final class CombatRuntime {
         }
         applyFactionMobAi(server, true);
         duelStarted = true;
+        duelStats = new DuelStats();
+        duelStartTick = server.getTicks();
         lastWinnerFactionId = null;
         previousRedAlive = snapshot.redAlive();
         previousBlueAlive = snapshot.blueAlive();
@@ -412,6 +418,8 @@ public final class CombatRuntime {
         }
         dataStore.clearEntityFactions();
         duelStarted = false;
+        duelStats = new DuelStats();
+        duelStartTick = 0L;
         lastWinnerFactionId = null;
         previousRedAlive = 0;
         previousBlueAlive = 0;
@@ -533,6 +541,7 @@ public final class CombatRuntime {
                 lastWinnerFactionId = DRAW_RESULT_ID;
                 applyFactionMobAi(server, false);
                 server.getPlayerManager().broadcast(Text.literal("阵营决斗结束，结果：平局").formatted(Formatting.GRAY), false);
+                broadcastDuelStats(server, "平局");
             } else {
                 duelStarted = false;
                 lastWinnerFactionId = null;
@@ -792,12 +801,14 @@ public final class CombatRuntime {
         lastWinnerFactionId = winner.id();
         Text message = Text.literal("阵营决斗结束，胜者：" + winner.displayName()).formatted(winner.color());
         server.getPlayerManager().broadcast(message, false);
+        broadcastDuelStats(server, winner.displayName());
     }
 
     private void onEntityKill(MinecraftServer server, LivingEntity killer, LivingEntity victim) {
         Text killText = Text.literal(victim.getType().getName().getString() + " 被 " + killer.getType().getName().getString() + " 击杀")
                 .formatted(Formatting.GRAY);
         server.getPlayerManager().broadcast(killText, false);
+        duelStats.recordKill(killer, victim, dataStore);
         dataStore.removeEntityFaction(victim.getUuid());
         MobCombatState killerState = dataStore.getOrCreateEntityState(killer.getUuid());
         killerState.addKill();
@@ -873,12 +884,112 @@ public final class CombatRuntime {
         applyFactionMobAi(server, true);
         dataStore.resetAll();
         duelStarted = false;
+        duelStats = new DuelStats();
+        duelStartTick = 0L;
         lastWinnerFactionId = null;
         previousRedAlive = 0;
         previousBlueAlive = 0;
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             CombatNetworking.syncPlayerData(player, new PlayerCombatData());
         }
+    }
+
+    private void recordDamageEvent(LivingEntity target, float amount, DamageSource source) {
+        if (!duelStarted || amount <= 0.0F) {
+            return;
+        }
+        duelStats.recordDamageTaken(target, amount, dataStore);
+        Entity attacker = source.getAttacker();
+        if (attacker instanceof LivingEntity livingAttacker && livingAttacker != target) {
+            duelStats.recordDamageDealt(livingAttacker, amount, dataStore);
+        }
+    }
+
+    private void recordHealEvent(LivingEntity target, float amount) {
+        if (!duelStarted || amount <= 0.0F) {
+            return;
+        }
+        duelStats.recordHealing(target, amount, dataStore);
+    }
+
+    private void broadcastDuelStats(MinecraftServer server, String resultText) {
+        long durationTicks = Math.max(0L, server.getTicks() - duelStartTick);
+        double durationSeconds = durationTicks / 20.0D;
+        server.getPlayerManager().broadcast(
+                Text.literal(String.format(Locale.ROOT, "战斗统计（结果：%s，时长：%.1fs）", resultText, durationSeconds)).formatted(Formatting.AQUA),
+                false);
+        FactionStats red = duelStats.factionStats(Faction.RED.id());
+        FactionStats blue = duelStats.factionStats(Faction.BLUE.id());
+        server.getPlayerManager().broadcast(
+                Text.literal(String.format(
+                                Locale.ROOT,
+                                "红方 伤害 %.1f 承伤 %.1f 治疗 %.1f 击杀 %d",
+                                red.damageDealt(),
+                                red.damageTaken(),
+                                red.healingDone(),
+                                red.kills()))
+                        .formatted(Faction.RED.color()),
+                false);
+        server.getPlayerManager().broadcast(
+                Text.literal(String.format(
+                                Locale.ROOT,
+                                "蓝方 伤害 %.1f 承伤 %.1f 治疗 %.1f 击杀 %d",
+                                blue.damageDealt(),
+                                blue.damageTaken(),
+                                blue.healingDone(),
+                                blue.kills()))
+                        .formatted(Faction.BLUE.color()),
+                false);
+        List<EntityStats> redEntities = duelStats.entityStatsByFaction(Faction.RED.id());
+        if (!redEntities.isEmpty()) {
+            server.getPlayerManager().broadcast(Text.literal("红方个体统计：").formatted(Faction.RED.color()), false);
+            for (EntityStats stat : redEntities) {
+                server.getPlayerManager().broadcast(
+                        Text.literal(String.format(
+                                        Locale.ROOT,
+                                        " - %s 伤害 %.1f 承伤 %.1f 治疗 %.1f 击杀 %d 死亡 %d",
+                                        stat.name(),
+                                        stat.damageDealt(),
+                                        stat.damageTaken(),
+                                        stat.healingDone(),
+                                        stat.kills(),
+                                        stat.deaths()))
+                                .formatted(Faction.RED.color()),
+                        false);
+            }
+        }
+        List<EntityStats> blueEntities = duelStats.entityStatsByFaction(Faction.BLUE.id());
+        if (!blueEntities.isEmpty()) {
+            server.getPlayerManager().broadcast(Text.literal("蓝方个体统计：").formatted(Faction.BLUE.color()), false);
+            for (EntityStats stat : blueEntities) {
+                server.getPlayerManager().broadcast(
+                        Text.literal(String.format(
+                                        Locale.ROOT,
+                                        " - %s 伤害 %.1f 承伤 %.1f 治疗 %.1f 击杀 %d 死亡 %d",
+                                        stat.name(),
+                                        stat.damageDealt(),
+                                        stat.damageTaken(),
+                                        stat.healingDone(),
+                                        stat.kills(),
+                                        stat.deaths()))
+                                .formatted(Faction.BLUE.color()),
+                        false);
+            }
+        }
+        EntityStats topDamage = duelStats.topByDamage();
+        if (topDamage != null) {
+            server.getPlayerManager().broadcast(
+                    Text.literal(String.format(
+                                    Locale.ROOT,
+                                    "MVP输出：%s（%s）伤害 %.1f",
+                                    topDamage.name(),
+                                    Faction.fromId(topDamage.factionId()).displayName(),
+                                    topDamage.damageDealt()))
+                            .formatted(Formatting.GOLD),
+                    false);
+        }
+        duelStats = new DuelStats();
+        duelStartTick = 0L;
     }
 
     public DuelSnapshot duelSnapshot(MinecraftServer server) {
@@ -903,6 +1014,161 @@ public final class CombatRuntime {
             winner = Faction.BLUE.displayName();
         }
         return new DuelSnapshot(redAlive, blueAlive, winner);
+    }
+
+    private static final class DuelStats {
+        private final Map<UUID, EntityStats> stats = new HashMap<>();
+
+        private void recordDamageDealt(LivingEntity entity, float amount, CombatDataStore dataStore) {
+            EntityStats stat = getOrCreate(entity, dataStore);
+            if (stat != null) {
+                stat.addDamageDealt(amount);
+            }
+        }
+
+        private void recordDamageTaken(LivingEntity entity, float amount, CombatDataStore dataStore) {
+            EntityStats stat = getOrCreate(entity, dataStore);
+            if (stat != null) {
+                stat.addDamageTaken(amount);
+            }
+        }
+
+        private void recordHealing(LivingEntity entity, float amount, CombatDataStore dataStore) {
+            EntityStats stat = getOrCreate(entity, dataStore);
+            if (stat != null) {
+                stat.addHealingDone(amount);
+            }
+        }
+
+        private void recordKill(LivingEntity killer, LivingEntity victim, CombatDataStore dataStore) {
+            EntityStats killerStat = getOrCreate(killer, dataStore);
+            if (killerStat != null) {
+                killerStat.addKill();
+            }
+            EntityStats victimStat = getOrCreate(victim, dataStore);
+            if (victimStat != null) {
+                victimStat.addDeath();
+            }
+        }
+
+        private EntityStats topByDamage() {
+            EntityStats best = null;
+            for (EntityStats stat : stats.values()) {
+                if (best == null || stat.damageDealt() > best.damageDealt()) {
+                    best = stat;
+                }
+            }
+            return best;
+        }
+
+        private FactionStats factionStats(String factionId) {
+            double damageDealt = 0.0D;
+            double damageTaken = 0.0D;
+            double healingDone = 0.0D;
+            int kills = 0;
+            for (EntityStats stat : stats.values()) {
+                if (!factionId.equals(stat.factionId())) {
+                    continue;
+                }
+                damageDealt += stat.damageDealt();
+                damageTaken += stat.damageTaken();
+                healingDone += stat.healingDone();
+                kills += stat.kills();
+            }
+            return new FactionStats(damageDealt, damageTaken, healingDone, kills);
+        }
+
+        private List<EntityStats> entityStatsByFaction(String factionId) {
+            List<EntityStats> result = new ArrayList<>();
+            for (EntityStats stat : stats.values()) {
+                if (factionId.equals(stat.factionId())) {
+                    result.add(stat);
+                }
+            }
+            result.sort((a, b) -> {
+                int byDamage = Double.compare(b.damageDealt(), a.damageDealt());
+                if (byDamage != 0) {
+                    return byDamage;
+                }
+                return Integer.compare(b.kills(), a.kills());
+            });
+            return result;
+        }
+
+        private EntityStats getOrCreate(LivingEntity entity, CombatDataStore dataStore) {
+            String factionId = dataStore.getEntityFaction(entity.getUuid()).orElse(null);
+            if (factionId == null) {
+                return null;
+            }
+            return stats.computeIfAbsent(entity.getUuid(),
+                    id -> new EntityStats(entity.getType().getName().getString(), factionId));
+        }
+    }
+
+    private static final class EntityStats {
+        private final String name;
+        private final String factionId;
+        private double damageDealt;
+        private double damageTaken;
+        private double healingDone;
+        private int kills;
+        private int deaths;
+
+        private EntityStats(String name, String factionId) {
+            this.name = name;
+            this.factionId = factionId;
+        }
+
+        private void addDamageDealt(double value) {
+            damageDealt += value;
+        }
+
+        private void addDamageTaken(double value) {
+            damageTaken += value;
+        }
+
+        private void addHealingDone(double value) {
+            healingDone += value;
+        }
+
+        private void addKill() {
+            kills++;
+        }
+
+        private void addDeath() {
+            deaths++;
+        }
+
+        private String name() {
+            return name;
+        }
+
+        private String factionId() {
+            return factionId;
+        }
+
+        private double damageDealt() {
+            return damageDealt;
+        }
+
+        private double damageTaken() {
+            return damageTaken;
+        }
+
+        private double healingDone() {
+            return healingDone;
+        }
+
+        private int kills() {
+            return kills;
+        }
+
+        private int deaths() {
+            return deaths;
+        }
+    }
+
+    private record FactionStats(double damageDealt, double damageTaken, double healingDone, int kills) {
     }
 
     public DuelPowerSnapshot duelPowerSnapshot(MinecraftServer server) {
