@@ -10,6 +10,7 @@ import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.chbs;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.jsph;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.sbdw;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.xdwz;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.mob_skill_utils;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.summon_tracker;
@@ -506,6 +507,7 @@ public final class CombatRuntime {
                     finalDamage = (float) (finalDamage * critMultiplier);
                 }
                 finalDamage = chbs.applyDamageReduction(enemy, finalDamage, server.getTicks());
+                finalDamage = sbdw.applyDamageTakenAmplifier(enemy, finalDamage, server.getTicks());
                 if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
                     Faction enemyFaction = active.get(enemy.getUuid()) != null ? active.get(enemy.getUuid()).faction() : entry.faction();
                     List<LivingEntity> enemyAllies = collectNearbyAllies(enemy, enemyFaction, active.values());
