@@ -1,9 +1,9 @@
 package com.lemondev.minecraftdouququ.module.combat.skill.skills;
 
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
-import com.lemondev.minecraftdouququ.module.combat.skill.mobs.mob_skill_utils;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.server.MinecraftServer;
 
 public final class jgdc implements mob_skill_handler {
@@ -18,18 +18,16 @@ public final class jgdc implements mob_skill_handler {
             String damageFormula,
             long currentTick
     ) {
-        boolean healed = false;
-        float selfMissing = caster.getMaxHealth() - caster.getHealth();
-        if (selfMissing > 0.0F) {
-            caster.heal(caster.getMaxHealth() * 0.2F);
-            healed = true;
-        } else {
-            LivingEntity lowest = mob_skill_utils.findLowestHealth(allies);
-            if (lowest != null) {
-                lowest.heal(lowest.getMaxHealth() * 0.2F);
-                healed = true;
+        int seconds = 6;
+        xdwz.enterStealth(caster, seconds, currentTick);
+        double clearRange = 48.0D;
+        for (MobEntity entity : caster.getEntityWorld().getEntitiesByClass(MobEntity.class, caster.getBoundingBox().expand(clearRange), living -> living != caster && living.isAlive())) {
+            LivingEntity target = entity.getTarget();
+            if (target == caster) {
+                entity.setTarget(null);
+                entity.getNavigation().stop();
             }
         }
-        return healed;
+        return true;
     }
 }

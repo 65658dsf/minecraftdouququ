@@ -2,6 +2,7 @@ package com.lemondev.minecraftdouququ.module.combat.skill;
 
 import com.lemondev.minecraftdouququ.module.combat.faction.Faction;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.MobSkillExecutor;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.xdwz;
 
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
@@ -66,6 +67,9 @@ public final class SkillRegistry {
         double nearestDistance = Double.MAX_VALUE;
         for (LivingEntity enemy : enemies) {
             if (!enemy.isAlive()) {
+                continue;
+            }
+            if (xdwz.isUntargetableForStealth(enemy, source.getEntityWorld().getServer().getTicks())) {
                 continue;
             }
             double distance = source.squaredDistanceTo(enemy);

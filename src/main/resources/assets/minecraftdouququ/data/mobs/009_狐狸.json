@@ -41,14 +41,14 @@
   "skills": [
     {
       "id": "jgdc",
-      "name": "浆果大餐",
+      "name": "潜影突袭",
       "type": "主动",
       "cooldown": 10,
       "triggerCondition": "自动触发",
-      "description": "掏出甜浆果进食，恢复自身状态。",
-      "damageFormula": "回复最大生命*20%",
+      "description": "迅速潜入雪影，打断敌方索敌。",
+      "damageFormula": "隐身期间首次攻击造成150%伤害",
       "skillBackground": "狐狸喜欢吃甜浆果，并且嘴里经常叼着食物。",
-      "effect": "自身回复20%生命值。如果生命值已满，则将浆果扔给生命最低的队友。"
+      "effect": "立刻进入隐身并清除敌方对自身索敌；隐身期间攻击造成150%伤害后立刻退出隐身；隐身期间若被攻击则立刻解除隐身。"
     },
     {
       "id": "xdwz",
@@ -56,10 +56,10 @@
       "type": "被动",
       "cooldown": 5,
       "triggerCondition": "未攻击时",
-      "description": "静止或未攻击时进入伪装状态。",
+      "description": "潜行期间获得机动与续航强化。",
       "damageFormula": "无",
       "skillBackground": "雪狐在雪地中极难被发现，它们习惯在白天睡觉。",
-      "effect": "若2秒内未受到伤害且未攻击，进入隐身状态，下次攻击造成双倍伤害"
+      "effect": "处于隐身期间速度提升10%，并且每秒恢复最大生命值*10%。"
     },
     {
       "id": "jzps",

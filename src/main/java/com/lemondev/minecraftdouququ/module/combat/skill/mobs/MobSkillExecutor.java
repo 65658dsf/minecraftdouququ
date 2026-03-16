@@ -414,6 +414,9 @@ public final class MobSkillExecutor {
             if (!enemy.isAlive()) {
                 continue;
             }
+            if (xdwz.isUntargetableForStealth(enemy, caster.getEntityWorld().getServer().getTicks())) {
+                continue;
+            }
             double d = caster.squaredDistanceTo(enemy);
             if (d < best) {
                 best = d;
@@ -428,6 +431,9 @@ public final class MobSkillExecutor {
         double rangeSquared = range * range;
         for (LivingEntity entity : caster.getEntityWorld().getEntitiesByClass(LivingEntity.class, caster.getBoundingBox().expand(range), living -> living != caster && living.isAlive())) {
             if (caster.squaredDistanceTo(entity) > rangeSquared) {
+                continue;
+            }
+            if (xdwz.isUntargetableForStealth(entity, caster.getEntityWorld().getServer().getTicks())) {
                 continue;
             }
             result.add(entity);

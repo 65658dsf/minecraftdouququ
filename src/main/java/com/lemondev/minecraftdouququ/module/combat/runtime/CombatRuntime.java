@@ -10,6 +10,7 @@ import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.chbs;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.jsph;
+import com.lemondev.minecraftdouququ.module.combat.skill.skills.xdwz;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.mob_skill_utils;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.summon_tracker;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -497,6 +498,7 @@ public final class CombatRuntime {
                 float attackDamage = (float) safeAttribute(entry.entity(), EntityAttributes.ATTACK_DAMAGE, 1.0D);
                 int star = Math.max(1, getEntityStar(entry.entity().getUuid()));
                 float finalDamage = (attackDamage > 0 ? attackDamage : 1.0F) * star;
+                finalDamage = xdwz.consumeStealthAttackBonus(entry.entity(), server.getTicks(), finalDamage);
                 double critChance = skillRegistry.critChanceBuffPercent(entry.entity(), server.getTicks());
                 if (entry.entity().getRandom().nextDouble() < Math.max(0.0D, Math.min(1.0D, critChance))) {
                     double critDamageBonus = skillRegistry.critDamageBuffPercent(entry.entity(), server.getTicks());
@@ -566,6 +568,9 @@ public final class CombatRuntime {
             if (entry.entity().getEntityWorld() != source.getEntityWorld()) {
                 continue;
             }
+            if (xdwz.isUntargetableForStealth(entry.entity(), source.getEntityWorld().getServer().getTicks())) {
+                continue;
+            }
             double distance = source.squaredDistanceTo(entry.entity());
             if (distance < nearestDistance) {
                 nearestDistance = distance;
@@ -603,6 +608,9 @@ public final class CombatRuntime {
                 continue;
             }
             if (source.squaredDistanceTo(entry.entity()) > DUEL_TARGET_RANGE * DUEL_TARGET_RANGE) {
+                continue;
+            }
+            if (xdwz.isUntargetableForStealth(entry.entity(), source.getEntityWorld().getServer().getTicks())) {
                 continue;
             }
             enemies.add(entry.entity());

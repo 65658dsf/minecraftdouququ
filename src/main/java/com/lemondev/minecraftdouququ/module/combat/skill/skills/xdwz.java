@@ -6,14 +6,60 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class xdwz implements mob_skill_handler {
-    private static final int CAMOUFLAGE_TICKS = 2 * 20;
-    private final Map<UUID, Long> lastDamagedTick = new HashMap<>();
-    private final Map<UUID, Boolean> camouflageReady = new HashMap<>();
+    private static final long HEAL_INTERVAL_TICKS = 20L;
+    private static final Map<UUID, Long> STEALTH_UNTIL = new HashMap<>();
+    private static final Map<UUID, Long> LAST_HEAL_TICK = new HashMap<>();
+    private static final Map<UUID, Double> ORIGINAL_MOVE_SPEED = new HashMap<>();
+
+    public static void enterStealth(LivingEntity caster, int seconds, long currentTick) {
+        if (!caster.isAlive() || seconds <= 0) {
+            return;
+        }
+        caster.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, seconds * 20, 0));
+        STEALTH_UNTIL.put(caster.getUuid(), currentTick + seconds * 20L);
+        LAST_HEAL_TICK.put(caster.getUuid(), currentTick);
+        applyMoveSpeedBuff(caster);
+    }
+
+    public static boolean isStealthing(LivingEntity entity, long currentTick) {
+        Long endTick = STEALTH_UNTIL.get(entity.getUuid());
+        if (endTick == null) {
+            restoreMoveSpeed(entity);
+            LAST_HEAL_TICK.remove(entity.getUuid());
+            return false;
+        }
+        if (!entity.isAlive() || currentTick > endTick || !entity.hasStatusEffect(StatusEffects.INVISIBILITY)) {
+            breakStealth(entity);
+            return false;
+        }
+        return true;
+    }
+
+    public static boolean isUntargetableForStealth(LivingEntity entity, long currentTick) {
+        return isStealthing(entity, currentTick);
+    }
+
+    public static float consumeStealthAttackBonus(LivingEntity attacker, long currentTick, float baseDamage) {
+        if (!isStealthing(attacker, currentTick)) {
+            return baseDamage;
+        }
+        float boosted = baseDamage * 1.5F;
+        breakStealth(attacker);
+        return boosted;
+    }
+
+    public static void breakStealth(LivingEntity entity) {
+        STEALTH_UNTIL.remove(entity.getUuid());
+        LAST_HEAL_TICK.remove(entity.getUuid());
+        restoreMoveSpeed(entity);
+        entity.removeStatusEffect(StatusEffects.INVISIBILITY);
+    }
 
     @Override
     public boolean onTick(
@@ -26,11 +72,14 @@ public final class xdwz implements mob_skill_handler {
             String damageFormula,
             long currentTick
     ) {
-        long last = lastDamagedTick.getOrDefault(caster.getUuid(), Long.MIN_VALUE);
-        if (currentTick - last >= CAMOUFLAGE_TICKS && !camouflageReady.getOrDefault(caster.getUuid(), false)) {
-            caster.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, CAMOUFLAGE_TICKS, 0));
-            commonFunctions.applyAttackBuffPercent(caster, 1.0D, 2, currentTick);
-            camouflageReady.put(caster.getUuid(), true);
+        if (!isStealthing(caster, currentTick)) {
+            return false;
+        }
+        applyMoveSpeedBuff(caster);
+        long lastHealTick = LAST_HEAL_TICK.getOrDefault(caster.getUuid(), currentTick);
+        if (currentTick - lastHealTick >= HEAL_INTERVAL_TICKS) {
+            caster.heal(caster.getMaxHealth() * 0.1F);
+            LAST_HEAL_TICK.put(caster.getUuid(), currentTick);
         }
         return false;
     }
@@ -47,8 +96,33 @@ public final class xdwz implements mob_skill_handler {
             String damageFormula,
             long currentTick
     ) {
-        lastDamagedTick.put(target.getUuid(), currentTick);
-        camouflageReady.put(target.getUuid(), false);
+        if (isStealthing(target, currentTick)) {
+            breakStealth(target);
+        }
         return false;
+    }
+
+    private static void applyMoveSpeedBuff(LivingEntity entity) {
+        if (ORIGINAL_MOVE_SPEED.containsKey(entity.getUuid())) {
+            return;
+        }
+        var moveSpeed = entity.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
+        if (moveSpeed == null) {
+            return;
+        }
+        double original = moveSpeed.getBaseValue();
+        moveSpeed.setBaseValue(original * 1.1D);
+        ORIGINAL_MOVE_SPEED.put(entity.getUuid(), original);
+    }
+
+    private static void restoreMoveSpeed(LivingEntity entity) {
+        Double original = ORIGINAL_MOVE_SPEED.remove(entity.getUuid());
+        if (original == null) {
+            return;
+        }
+        var moveSpeed = entity.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
+        if (moveSpeed != null) {
+            moveSpeed.setBaseValue(original);
+        }
     }
 }
