@@ -73,7 +73,7 @@ public final class SkillRegistry {
             if (!enemy.isAlive()) {
                 continue;
             }
-            if (xdwz.isUntargetableForStealth(enemy, source.getEntityWorld().getServer().getTicks())) {
+            if (xdwz.isUntargetableForStealth(enemy, source.getEntityWorld().getTime())) {
                 continue;
             }
             double distance = source.squaredDistanceTo(enemy);
