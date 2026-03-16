@@ -168,7 +168,7 @@ public final class mob_skill_utils {
         }
         if (effectText.contains("攻速提升") || effectText.contains("攻击速度提升")) {
             for (LivingEntity ally : allies) {
-                commonFunctions.applyAttackSpeedBuffPercent(ally, percent, seconds);
+                commonFunctions.applyAttackSpeedBuffPercent(ally, percent, seconds, currentTick);
                 applied = true;
             }
         }

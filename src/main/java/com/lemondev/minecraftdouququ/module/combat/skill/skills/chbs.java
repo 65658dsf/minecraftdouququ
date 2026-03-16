@@ -69,7 +69,7 @@ public final class chbs implements mob_skill_handler {
             } else if (roll == 1) {
                 commonFunctions.applyAttackBuffPercent(ally, 0.1D, seconds, currentTick);
             } else {
-                commonFunctions.applyAttackSpeedBuffPercent(ally, 0.1D, seconds);
+                commonFunctions.applyAttackSpeedBuffPercent(ally, 0.1D, seconds, currentTick);
                 ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, seconds * 20, 0));
             }
             affected = true;

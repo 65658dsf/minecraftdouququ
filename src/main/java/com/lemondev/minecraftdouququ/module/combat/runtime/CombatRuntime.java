@@ -496,7 +496,8 @@ public final class CombatRuntime {
                 mobEntity.setTarget(enemy);
             }
             pursueEnemy(entry.entity(), enemy);
-            if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % 10 == 0) {
+            int attackIntervalTicks = attackIntervalTicks(entry.entity(), server.getTicks());
+            if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % attackIntervalTicks == 0) {
                 float attackDamage = (float) AttackPower.read(entry.entity(), 1.0D);
                 int star = Math.max(1, getEntityStar(entry.entity().getUuid()));
                 float finalDamage = (attackDamage > 0 ? attackDamage : 1.0F) * star;
@@ -699,6 +700,13 @@ public final class CombatRuntime {
             return fallback;
         }
         return instance.getValue();
+    }
+
+    private int attackIntervalTicks(LivingEntity entity, long currentTick) {
+        double speedPercent = skillRegistry.attackSpeedBuffPercent(entity, currentTick);
+        double multiplier = Math.max(0.2D, 1.0D + speedPercent);
+        int interval = (int) Math.round(10.0D / multiplier);
+        return Math.max(2, interval);
     }
 
     private boolean shouldIgnoreFactionEnvironmentalDamage(DamageSource source) {

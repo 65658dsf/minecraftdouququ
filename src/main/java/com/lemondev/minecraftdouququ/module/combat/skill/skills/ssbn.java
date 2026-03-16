@@ -18,7 +18,7 @@ public final class ssbn implements mob_skill_handler {
             long currentTick
     ) {
         commonFunctions.applyAttackBuffPercent(caster, 1.0D, 5, currentTick);
-        commonFunctions.applyAttackSpeedBuffPercent(caster, 0.5D, 5);
+        commonFunctions.applyAttackSpeedBuffPercent(caster, 0.5D, 5, currentTick);
         return true;
     }
 }

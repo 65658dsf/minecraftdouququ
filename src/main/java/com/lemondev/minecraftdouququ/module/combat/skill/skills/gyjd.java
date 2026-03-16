@@ -20,7 +20,7 @@ public final class gyjd implements mob_skill_handler {
             long currentTick
     ) {
         caster.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 6 * 20, 1));
-        commonFunctions.applyAttackSpeedBuffPercent(caster, 0.5D, 6);
+        commonFunctions.applyAttackSpeedBuffPercent(caster, 0.5D, 6, currentTick);
         return true;
     }
 }

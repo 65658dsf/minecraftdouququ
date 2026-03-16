@@ -24,7 +24,7 @@ public final class pdsj implements mob_skill_handler {
             if (!ally.isAlive()) {
                 continue;
             }
-            commonFunctions.applyAttackSpeedBuffPercent(ally, 0.3D, 5);
+            commonFunctions.applyAttackSpeedBuffPercent(ally, 0.3D, 5, currentTick);
             ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 5 * 20, 0));
             affected++;
         }

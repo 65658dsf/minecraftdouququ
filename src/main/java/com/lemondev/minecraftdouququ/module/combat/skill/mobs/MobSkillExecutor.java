@@ -302,6 +302,10 @@ public final class MobSkillExecutor {
         return commonFunctions.getCritDamageBuffPercent(entity.getUuid(), currentTick);
     }
 
+    public double getAttackSpeedBuffPercent(LivingEntity entity, long currentTick) {
+        return commonFunctions.getAttackSpeedBuffPercent(entity.getUuid(), currentTick);
+    }
+
     private void initializeUnits() {
         mobUnits.clear();
     }

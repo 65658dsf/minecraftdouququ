@@ -1,6 +1,7 @@
 package com.lemondev.minecraftdouququ.module.combat.skill;
 
 import com.lemondev.minecraftdouququ.module.combat.attribute.AttackPower;
+import com.lemondev.minecraftdouququ.module.combat.attribute.AttackSpeed;
 import com.lemondev.minecraftdouququ.module.combat.attribute.CritChance;
 import com.lemondev.minecraftdouququ.module.combat.attribute.CritDamage;
 import com.lemondev.minecraftdouququ.module.combat.attribute.DefensePower;
@@ -28,6 +29,7 @@ public final class SkillCommonFunctions {
             }
         }
         AttackPower.tick(currentTick);
+        AttackSpeed.tick(currentTick);
         DefensePower.tick(currentTick);
         HealthPoint.tick(currentTick);
         CritChance.tick(currentTick);
@@ -49,10 +51,11 @@ public final class SkillCommonFunctions {
         DefensePower.applyBuffPercent(target, percent, seconds, currentTick);
     }
 
-    public void applyAttackSpeedBuffPercent(LivingEntity target, double percent, int seconds) {
+    public void applyAttackSpeedBuffPercent(LivingEntity target, double percent, int seconds, long currentTick) {
         if (!target.isAlive()) {
             return;
         }
+        AttackSpeed.applyBuffPercent(target, percent, seconds, currentTick);
         int amplifier = Math.max(0, (int) Math.round(percent * 4.0D));
         target.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.HASTE, seconds * 20, amplifier));
     }
@@ -75,6 +78,10 @@ public final class SkillCommonFunctions {
 
     public double getCritDamageBuffPercent(UUID target, long currentTick) {
         return CritDamage.getBuffPercent(target, currentTick);
+    }
+
+    public double getAttackSpeedBuffPercent(UUID target, long currentTick) {
+        return AttackSpeed.getBuffPercent(target, currentTick);
     }
 
     private static final class HealOverTimeTask {
