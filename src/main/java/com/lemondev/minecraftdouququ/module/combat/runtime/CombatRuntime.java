@@ -25,6 +25,8 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -63,6 +65,7 @@ public final class CombatRuntime {
     private static final int DAMAGE_TEXT_LIFETIME_TICKS = 50;
     private static final int DAMAGE_TEXT_MAX_LIFETIME_TICKS = 50;
     private static final long DAMAGE_TEXT_MERGE_WINDOW_TICKS = 8L;
+    private static final long KILL_CREDIT_EXPIRE_TICKS = 200L;
     private static final String DAMAGE_TEXT_ENTITY_TAG = "minecraftdouququ_damage_float";
     private static final CombatRuntime INSTANCE = new CombatRuntime();
 
@@ -71,6 +74,7 @@ public final class CombatRuntime {
     private final SkillRegistry skillRegistry = SkillRegistry.get();
     private final Map<UUID, DamageTextInfo> damageTexts = new HashMap<>();
     private final Map<UUID, Float> healthSnapshot = new HashMap<>();
+    private final Map<UUID, KillCredit> pendingKillCredits = new HashMap<>();
     private String lastWinnerFactionId;
     private boolean duelStarted;
     private int previousRedAlive;
@@ -144,8 +148,9 @@ public final class CombatRuntime {
             if (server == null) {
                 return;
             }
-            recordDamageEvent(entity, damageTaken, source);
+            recordDamageEvent(entity, damageTaken, source, server.getTicks());
             spawnDamageText(entity, damageTaken, server.getTicks(), detectDamageTextType(source));
+            processDeferredKill(server, entity, source, server.getTicks());
         });
     }
 
@@ -824,9 +829,11 @@ public final class CombatRuntime {
     }
 
     private void onEntityKill(MinecraftServer server, LivingEntity killer, LivingEntity victim) {
+        pendingKillCredits.remove(victim.getUuid());
         Text killText = Text.literal(victim.getType().getName().getString() + " 被 " + killer.getType().getName().getString() + " 击杀")
                 .formatted(Formatting.GRAY);
         server.getPlayerManager().broadcast(killText, false);
+        clearFactionDeathDrops(victim);
         duelStats.recordKill(killer, victim, dataStore);
         dataStore.removeEntityFaction(victim.getUuid());
         MobCombatState killerState = dataStore.getOrCreateEntityState(killer.getUuid());
@@ -851,6 +858,19 @@ public final class CombatRuntime {
                 List<LivingEntity> enemies = collectFactionMembers(server, faction == Faction.RED ? Faction.BLUE : Faction.RED);
                 skillRegistry.onStarUp(server, killer, faction, allies, enemies);
             });
+        }
+    }
+
+    private void clearFactionDeathDrops(LivingEntity victim) {
+        if (!(victim.getEntityWorld() instanceof ServerWorld world)) {
+            return;
+        }
+        var searchBox = victim.getBoundingBox().expand(2.0D);
+        for (ItemEntity item : world.getEntitiesByClass(ItemEntity.class, searchBox, entity -> entity.squaredDistanceTo(victim) <= 9.0D)) {
+            item.discard();
+        }
+        for (ExperienceOrbEntity orb : world.getEntitiesByClass(ExperienceOrbEntity.class, searchBox, entity -> entity.squaredDistanceTo(victim) <= 9.0D)) {
+            orb.discard();
         }
     }
 
@@ -908,12 +928,13 @@ public final class CombatRuntime {
         lastWinnerFactionId = null;
         previousRedAlive = 0;
         previousBlueAlive = 0;
+        pendingKillCredits.clear();
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             CombatNetworking.syncPlayerData(player, new PlayerCombatData());
         }
     }
 
-    private void recordDamageEvent(LivingEntity target, float amount, DamageSource source) {
+    private void recordDamageEvent(LivingEntity target, float amount, DamageSource source, long currentTick) {
         if (!duelStarted || amount <= 0.0F) {
             return;
         }
@@ -921,7 +942,40 @@ public final class CombatRuntime {
         Entity attacker = source.getAttacker();
         if (attacker instanceof LivingEntity livingAttacker && livingAttacker != target) {
             duelStats.recordDamageDealt(livingAttacker, amount, dataStore);
+            pendingKillCredits.put(target.getUuid(), new KillCredit(livingAttacker.getUuid(), currentTick + KILL_CREDIT_EXPIRE_TICKS));
         }
+    }
+
+    private void processDeferredKill(MinecraftServer server, LivingEntity victim, DamageSource source, long currentTick) {
+        if (victim.isAlive()) {
+            return;
+        }
+        String victimFaction = dataStore.getEntityFaction(victim.getUuid()).orElse(null);
+        if (victimFaction == null) {
+            return;
+        }
+        if (source.getAttacker() instanceof LivingEntity) {
+            return;
+        }
+        KillCredit credit = pendingKillCredits.get(victim.getUuid());
+        if (credit == null) {
+            return;
+        }
+        if (currentTick > credit.expireTick()) {
+            pendingKillCredits.remove(victim.getUuid());
+            return;
+        }
+        Entity attacker = findEntity(server, credit.attackerUuid());
+        if (!(attacker instanceof LivingEntity livingAttacker) || !livingAttacker.isAlive() || livingAttacker == victim) {
+            pendingKillCredits.remove(victim.getUuid());
+            return;
+        }
+        String attackerFaction = dataStore.getEntityFaction(livingAttacker.getUuid()).orElse(null);
+        if (attackerFaction == null || attackerFaction.equals(victimFaction)) {
+            pendingKillCredits.remove(victim.getUuid());
+            return;
+        }
+        onEntityKill(server, livingAttacker, victim);
     }
 
     private void recordHealEvent(LivingEntity target, float amount) {
@@ -1225,6 +1279,9 @@ public final class CombatRuntime {
     }
 
     private record FactionEntity(LivingEntity entity, Faction faction) {
+    }
+
+    private record KillCredit(UUID attackerUuid, long expireTick) {
     }
 
     private void applyFactionMobAi(MinecraftServer server, boolean aiEnabled) {

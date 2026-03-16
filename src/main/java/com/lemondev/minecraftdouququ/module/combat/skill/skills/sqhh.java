@@ -63,27 +63,41 @@ public final class sqhh implements mob_skill_handler {
             }
             Vec3d offset = new Vec3d((i == 0 ? 1 : -1) * 1.2D, 0.0D, 0.8D);
             zombie.refreshPositionAndAngles(caster.getX() + offset.x, caster.getY(), caster.getZ() + offset.z, caster.getYaw(), 0.0F);
-            var hp = zombie.getAttributeInstance(EntityAttributes.MAX_HEALTH);
-            var atk = zombie.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
-            var speed = zombie.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
-            if (hp != null) {
-                hp.setBaseValue(caster.getMaxHealth() * 0.3D);
-            }
-            if (atk != null) {
-                var casterAtk = caster.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
-                atk.setBaseValue((casterAtk != null ? casterAtk.getValue() : 1.0D) * 0.3D);
-            }
-            if (speed != null) {
-                speed.setBaseValue(Math.max(0.2D, speed.getBaseValue()));
-            }
-            zombie.setHealth((float) (hp != null ? hp.getBaseValue() : 6.0D));
             world.spawnEntity(zombie);
             long expireTick = currentTick + SUMMON_LIFETIME_TICKS;
             summoned.add(new SummonInfo(zombie.getUuid(), expireTick));
             summon_tracker.register(caster, zombie, expireTick, "尸群呼唤");
+            applyInheritedAttributes(caster, zombie, 0.3D);
             created++;
         }
         return created > 0;
+    }
+
+    private void applyInheritedAttributes(LivingEntity caster, ZombieEntity zombie, double ratio) {
+        copyPercent(caster, zombie, EntityAttributes.MAX_HEALTH, ratio, 1.0D);
+        copyPercent(caster, zombie, EntityAttributes.ATTACK_DAMAGE, ratio, 1.0D);
+        copyPercent(caster, zombie, EntityAttributes.MOVEMENT_SPEED, ratio, 0.2D);
+        copyPercent(caster, zombie, EntityAttributes.ARMOR, ratio, 0.0D);
+        copyPercent(caster, zombie, EntityAttributes.ARMOR_TOUGHNESS, ratio, 0.0D);
+        copyPercent(caster, zombie, EntityAttributes.KNOCKBACK_RESISTANCE, ratio, 0.0D);
+        var hp = zombie.getAttributeInstance(EntityAttributes.MAX_HEALTH);
+        zombie.setHealth((float) (hp != null ? hp.getBaseValue() : 6.0D));
+    }
+
+    private void copyPercent(
+            LivingEntity caster,
+            ZombieEntity zombie,
+            net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> attribute,
+            double ratio,
+            double minValue
+    ) {
+        var source = caster.getAttributeInstance(attribute);
+        var target = zombie.getAttributeInstance(attribute);
+        if (target == null) {
+            return;
+        }
+        double sourceValue = source != null ? source.getValue() : minValue;
+        target.setBaseValue(Math.max(minValue, sourceValue * ratio));
     }
 
     private net.minecraft.entity.Entity worldEntity(LivingEntity caster, UUID uuid) {

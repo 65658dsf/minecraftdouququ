@@ -82,6 +82,7 @@ public final class MobSkillExecutor {
     public void tickGlobal(MinecraftServer server, long currentTick) {
         commonFunctions.tick(currentTick);
         summon_tracker.tick(server, currentTick);
+        whcz.tickCharges(server, currentTick);
         chbs.tickRainbow(server, currentTick);
         tsyj.tickAuras(server, currentTick);
         jsmy.tickAuras(server, currentTick);
