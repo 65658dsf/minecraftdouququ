@@ -1,7 +1,7 @@
 package com.lemondev.minecraftdouququ.module.combat.skill.skills;
 
+import com.lemondev.minecraftdouququ.module.combat.attribute.DodgeRate;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
-import com.lemondev.minecraftdouququ.module.combat.skill.mobs.mob_skill_utils;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
@@ -36,7 +36,6 @@ public final class csgz implements mob_skill_handler {
             String damageFormula,
             long currentTick
     ) {
-        double dodgeChance = mob_skill_utils.extractPercent(effectText, 30.0D) / 100.0D;
-        return target.getRandom().nextDouble() < dodgeChance;
+        return DodgeRate.roll(target, effectText, 30.0D);
     }
 }

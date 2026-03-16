@@ -1,5 +1,7 @@
 package com.lemondev.minecraftdouququ.module.combat.runtime;
 
+import com.lemondev.minecraftdouququ.module.combat.attribute.DamageTakenAmplifier;
+import com.lemondev.minecraftdouququ.module.combat.attribute.AttackPower;
 import com.lemondev.minecraftdouququ.module.combat.config.MobGrowthConfigService;
 import com.lemondev.minecraftdouququ.module.combat.data.CombatDataStore;
 import com.lemondev.minecraftdouququ.module.combat.data.MobCombatState;
@@ -10,7 +12,6 @@ import com.lemondev.minecraftdouququ.module.combat.network.CombatNetworking;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillRegistry;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.chbs;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.jsph;
-import com.lemondev.minecraftdouququ.module.combat.skill.skills.sbdw;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.xdwz;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.mob_skill_utils;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.summon_tracker;
@@ -496,7 +497,7 @@ public final class CombatRuntime {
             }
             pursueEnemy(entry.entity(), enemy);
             if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % 10 == 0) {
-                float attackDamage = (float) safeAttribute(entry.entity(), EntityAttributes.ATTACK_DAMAGE, 1.0D);
+                float attackDamage = (float) AttackPower.read(entry.entity(), 1.0D);
                 int star = Math.max(1, getEntityStar(entry.entity().getUuid()));
                 float finalDamage = (attackDamage > 0 ? attackDamage : 1.0F) * star;
                 finalDamage = xdwz.consumeStealthAttackBonus(entry.entity(), server.getTicks(), finalDamage);
@@ -507,7 +508,7 @@ public final class CombatRuntime {
                     finalDamage = (float) (finalDamage * critMultiplier);
                 }
                 finalDamage = chbs.applyDamageReduction(enemy, finalDamage, server.getTicks());
-                finalDamage = sbdw.applyDamageTakenAmplifier(enemy, finalDamage, server.getTicks());
+                finalDamage = DamageTakenAmplifier.apply(enemy, finalDamage, server.getTicks(), 1.2D);
                 if (enemy.getEntityWorld() instanceof ServerWorld enemyWorld) {
                     Faction enemyFaction = active.get(enemy.getUuid()) != null ? active.get(enemy.getUuid()).faction() : entry.faction();
                     List<LivingEntity> enemyAllies = collectNearbyAllies(enemy, enemyFaction, active.values());

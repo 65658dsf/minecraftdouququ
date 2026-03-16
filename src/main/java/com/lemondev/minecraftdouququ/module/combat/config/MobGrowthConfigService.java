@@ -7,6 +7,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.lemondev.minecraftdouququ.MinecraftDouququMod;
+import com.lemondev.minecraftdouququ.module.combat.attribute.AttackPower;
+import com.lemondev.minecraftdouququ.module.combat.attribute.HealthPoint;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -19,10 +21,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
 public final class MobGrowthConfigService {
@@ -87,18 +86,9 @@ public final class MobGrowthConfigService {
         EffectiveStats stats = resolveEffectiveStats(id, profile, clampedStar);
         double oldMax = entity.getMaxHealth();
         double oldHealth = entity.getHealth();
-        var healthAttr = entity.getAttributeInstance(EntityAttributes.MAX_HEALTH);
-        if (healthAttr != null) {
-            healthAttr.setBaseValue(stats.health());
-        }
-        var attackAttr = entity.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE);
-        if (attackAttr != null) {
-            attackAttr.setBaseValue(stats.attack());
-        }
-        double newMax = entity.getMaxHealth();
-        double ratio = oldMax > 0.0D ? oldHealth / oldMax : 1.0D;
-        double nextHealth = Math.max(1.0D, Math.min(newMax, newMax * ratio));
-        entity.setHealth((float) nextHealth);
+        HealthPoint.setBase(entity, stats.health());
+        AttackPower.setBase(entity, stats.attack());
+        HealthPoint.keepRatioAfterMaxChange(entity, oldMax, oldHealth);
     }
 
     public double computeCombatPower(LivingEntity entity, int star) {
@@ -106,7 +96,7 @@ public final class MobGrowthConfigService {
         MobGrowthProfile profile = profiles.get(id);
         if (profile == null) {
             double health = entity.getMaxHealth();
-            double attack = Math.max(1.0D, safeAttribute(entity, EntityAttributes.ATTACK_DAMAGE, 1.0D));
+            double attack = Math.max(1.0D, AttackPower.read(entity, 1.0D));
             GlobalConfig global = activeGlobal();
             return health * global.powerHealthWeight()
                     + attack * global.powerAttackWeight()
@@ -286,14 +276,6 @@ public final class MobGrowthConfigService {
             return fallback;
         }
         return obj.get(key).getAsDouble();
-    }
-
-    private double safeAttribute(LivingEntity entity, RegistryEntry<EntityAttribute> attribute, double fallback) {
-        var instance = entity.getAttributeInstance(attribute);
-        if (instance == null) {
-            return fallback;
-        }
-        return instance.getValue();
     }
 
     public record LoadReport(int loadedProfiles, int adminOverrides, boolean adminConfigEnabled) {

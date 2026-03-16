@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.lemondev.minecraftdouququ.MinecraftDouququMod;
+import com.lemondev.minecraftdouququ.module.combat.attribute.DodgeRate;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import com.lemondev.minecraftdouququ.module.combat.skill.skills.*;
 import java.io.Reader;
@@ -159,8 +160,7 @@ public final class MobSkillExecutor {
                 continue;
             }
             if (definition.trigger().contains("常驻") && definition.effect().contains("闪避率提升")) {
-                double chance = extractPercent(definition.effect(), 20.0D) / 100.0D;
-                if (target.getRandom().nextDouble() < chance) {
+                if (DodgeRate.roll(target, definition.effect(), 20.0D)) {
                     broadcast(server, target, definition.name(), Formatting.YELLOW);
                     return true;
                 }
