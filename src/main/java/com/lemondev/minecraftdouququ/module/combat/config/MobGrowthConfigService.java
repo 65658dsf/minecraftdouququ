@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.lemondev.minecraftdouququ.MinecraftDouququMod;
 import com.lemondev.minecraftdouququ.module.combat.attribute.AttackPower;
+import com.lemondev.minecraftdouququ.module.combat.attribute.DefensePower;
 import com.lemondev.minecraftdouququ.module.combat.attribute.HealthPoint;
 import java.io.IOException;
 import java.io.Reader;
@@ -21,6 +22,7 @@ import java.util.Optional;
 import java.util.stream.Stream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 
@@ -76,6 +78,17 @@ public final class MobGrowthConfigService {
         return Math.max(1, profile.progression().killRequiredPerStar());
     }
 
+    public double resolveAttackFallback(LivingEntity entity, int star) {
+        Identifier id = Registries.ENTITY_TYPE.getId(entity.getType());
+        MobGrowthProfile profile = profiles.get(id);
+        if (profile == null) {
+            return 1.0D;
+        }
+        int clampedStar = clampStar(entity, star);
+        EffectiveStats stats = resolveEffectiveStats(id, profile, clampedStar);
+        return Math.max(1.0D, stats.attack());
+    }
+
     public void applyGrowthStats(LivingEntity entity, int star) {
         Identifier id = Registries.ENTITY_TYPE.getId(entity.getType());
         MobGrowthProfile profile = profiles.get(id);
@@ -88,6 +101,11 @@ public final class MobGrowthConfigService {
         double oldHealth = entity.getHealth();
         HealthPoint.setBase(entity, stats.health());
         AttackPower.setBase(entity, stats.attack());
+        DefensePower.setBase(entity, stats.defense());
+        var moveSpeedAttr = entity.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED);
+        if (moveSpeedAttr != null) {
+            moveSpeedAttr.setBaseValue(stats.moveSpeed());
+        }
         HealthPoint.keepRatioAfterMaxChange(entity, oldMax, oldHealth);
     }
 
@@ -116,7 +134,20 @@ public final class MobGrowthConfigService {
         MobOverride override = activeOverride(mobId);
         StarValue explicit = profile.progression().starValues().get(star);
         if (explicit != null) {
-            return new EffectiveStats(explicit.health(), explicit.attack(), explicit.skillPowerMultiplier());
+            if (star == 1) {
+                return new EffectiveStats(
+                        profile.baseStats().health(),
+                        profile.baseStats().attack(),
+                        profile.baseStats().defense(),
+                        profile.baseStats().moveSpeed(),
+                        explicit.skillPowerMultiplier());
+            }
+            return new EffectiveStats(
+                    explicit.health(),
+                    explicit.attack(),
+                    explicit.defense(),
+                    explicit.moveSpeed(),
+                    explicit.skillPowerMultiplier());
         }
         Growth growth = profile.progression().growth();
         GlobalConfig global = activeGlobal();
@@ -127,7 +158,7 @@ public final class MobGrowthConfigService {
         double health = profile.baseStats().health() * (1.0D + healthScale * levelOffset);
         double attack = profile.baseStats().attack() * (1.0D + attackScale * levelOffset);
         double skill = 1.0D + skillScale * levelOffset;
-        return new EffectiveStats(health, attack, skill);
+        return new EffectiveStats(health, attack, profile.baseStats().defense(), profile.baseStats().moveSpeed(), skill);
     }
 
     private MobOverride activeOverride(Identifier mobId) {
@@ -229,6 +260,8 @@ public final class MobGrowthConfigService {
                         star,
                         getDouble(valueObj, "health", baseStats.health()),
                         getDouble(valueObj, "attack", baseStats.attack()),
+                        getDouble(valueObj, "defense", baseStats.defense()),
+                        getDouble(valueObj, "moveSpeed", baseStats.moveSpeed()),
                         getDouble(valueObj, "skillPowerMultiplier", 1.0D)));
             }
         }
@@ -293,10 +326,10 @@ public final class MobGrowthConfigService {
     private record Growth(double healthPerStar, double attackPerStar, double skillPowerPerStar) {
     }
 
-    private record StarValue(int star, double health, double attack, double skillPowerMultiplier) {
+    private record StarValue(int star, double health, double attack, double defense, double moveSpeed, double skillPowerMultiplier) {
     }
 
-    private record EffectiveStats(double health, double attack, double skillPowerMultiplier) {
+    private record EffectiveStats(double health, double attack, double defense, double moveSpeed, double skillPowerMultiplier) {
     }
 
     private record MobOverride(Double healthGrowthScale, Double attackGrowthScale, Double skillGrowthScale, Integer maxStar) {

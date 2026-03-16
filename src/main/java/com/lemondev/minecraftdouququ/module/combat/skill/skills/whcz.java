@@ -47,7 +47,7 @@ public final class whcz implements mob_skill_handler {
         Vec3d away = new Vec3d(caster.getX() - enemy.getX(), 0.0D, caster.getZ() - enemy.getZ());
         if (away.lengthSquared() > 1.0E-6D) {
             Vec3d retreat = away.normalize().multiply(0.9D);
-            caster.setVelocity(retreat.x, Math.max(caster.getVelocity().y, 0.1D), retreat.z);
+            caster.setVelocity(retreat.x, 0.0D, retreat.z);
         }
         CHARGE_STATES.put(caster.getUuid(), new ChargeState(enemy.getUuid(), currentTick + RETREAT_TICKS, currentTick + CHARGE_TICKS, false));
         nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);
@@ -82,7 +82,7 @@ public final class whcz implements mob_skill_handler {
                 continue;
             }
             Vec3d dir = toTarget.normalize();
-            caster.setVelocity(dir.x * 1.15D, Math.max(caster.getVelocity().y, 0.12D), dir.z * 1.15D);
+            caster.setVelocity(dir.x * 1.15D, 0.0D, dir.z * 1.15D);
             spawnChargePathParticles(caster, target);
             if (!state.hitApplied() && caster.squaredDistanceTo(target) <= 4.0D) {
                 applyChargeHit(caster, target);

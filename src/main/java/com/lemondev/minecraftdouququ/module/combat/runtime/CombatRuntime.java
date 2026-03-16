@@ -345,6 +345,8 @@ public final class CombatRuntime {
 
     public void startDuel(ServerPlayerEntity starter) {
         MinecraftServer server = ((ServerWorld) starter.getEntityWorld()).getServer();
+        growthConfigService.initialize();
+        refreshFactionEntities(server);
         DuelSnapshot snapshot = duelSnapshot(server);
         if (snapshot.redAlive() == 0 && snapshot.blueAlive() == 0) {
             starter.sendMessage(Text.literal("当前没有已标记阵营的生物").formatted(Formatting.RED), true);
@@ -374,6 +376,7 @@ public final class CombatRuntime {
             operator.sendMessage(Text.literal("仅可为生物设置阵营").formatted(Formatting.RED), true);
             return;
         }
+        growthConfigService.initialize();
         dataStore.setEntityFaction(entity.getUuid(), faction.id());
         MobCombatState state = dataStore.getOrCreateEntityState(entity.getUuid());
         state.setStar(growthConfigService.clampStar(livingEntity, state.star()));
@@ -503,8 +506,8 @@ public final class CombatRuntime {
             pursueEnemy(entry.entity(), enemy);
             int attackIntervalTicks = attackIntervalTicks(entry.entity(), server.getTicks());
             if (entry.entity().squaredDistanceTo(enemy) <= DUEL_MELEE_RANGE * DUEL_MELEE_RANGE && server.getTicks() % attackIntervalTicks == 0) {
-                float attackDamage = (float) AttackPower.read(entry.entity(), 1.0D);
                 int star = Math.max(1, getEntityStar(entry.entity().getUuid()));
+                float attackDamage = (float) AttackPower.read(entry.entity(), growthConfigService.resolveAttackFallback(entry.entity(), star));
                 float finalDamage = (attackDamage > 0 ? attackDamage : 1.0F) * star;
                 finalDamage = xdwz.consumeStealthAttackBonus(entry.entity(), server.getTicks(), finalDamage);
                 double critChance = skillRegistry.critChanceBuffPercent(entry.entity(), server.getTicks());
