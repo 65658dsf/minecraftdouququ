@@ -29,7 +29,9 @@ public final class HealthPoint {
             }
         }
         double origin = attr.getBaseValue();
-        attr.setBaseValue(origin * (1.0D + percent));
+        double total = attr.getValue();
+        double buffDelta = total * percent;
+        attr.setBaseValue(origin + buffDelta);
         BUFFS.put(target.getUuid(), new TimedBuff(target, origin, currentTick + (long) seconds * 20L));
         clampCurrentToMax(target);
     }

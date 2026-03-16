@@ -180,9 +180,9 @@ public final class mob_skill_utils {
             }
         }
         if (effectText.contains("防御力提升") || effectText.contains("减伤")) {
-            int amp = Math.max(0, (int) Math.round(extractPercent(effectText, 20.0D) / 20.0D) - 1);
+            double defensePercent = extractPercent(effectText, 20.0D) / 100.0D;
             for (LivingEntity ally : allies) {
-                ally.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, seconds * 20, amp));
+                commonFunctions.applyDefenseBuffPercent(ally, defensePercent, seconds, currentTick);
                 applied = true;
             }
         }
