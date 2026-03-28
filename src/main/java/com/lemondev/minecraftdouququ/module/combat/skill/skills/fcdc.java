@@ -3,8 +3,6 @@ package com.lemondev.minecraftdouququ.module.combat.skill.skills;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class fcdc implements mob_skill_handler {
@@ -19,7 +17,7 @@ public final class fcdc implements mob_skill_handler {
             String damageFormula,
             long currentTick
     ) {
-        caster.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 25, 0));
+        commonFunctions.applyMoveSpeedBuffPercent(caster, 0.2D, 1, currentTick);
         return false;
     }
 }

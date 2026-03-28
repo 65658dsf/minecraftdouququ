@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class jjyj implements mob_skill_handler {
@@ -63,7 +61,7 @@ public final class jjyj implements mob_skill_handler {
         if ((caster.getRandom().nextInt() & 1) == 0) {
             regenerationUntil.put(ally.getUuid(), currentTick + ACTIVE_BUFF_TICKS);
         } else {
-            ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, ACTIVE_BUFF_TICKS, 0));
+            commonFunctions.applyMoveSpeedBuffPercent(ally, 0.2D, ACTIVE_BUFF_TICKS / 20, currentTick);
         }
         nextCastTick.put(caster.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);
         return true;

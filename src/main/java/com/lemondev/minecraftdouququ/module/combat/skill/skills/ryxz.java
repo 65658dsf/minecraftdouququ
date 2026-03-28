@@ -37,7 +37,7 @@ public final class ryxz implements mob_skill_handler {
             long currentTick
     ) {
         if (target.isOnFire()) {
-            target.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 0));
+            commonFunctions.applyMoveSpeedBuffPercent(target, 0.3D, 2, currentTick);
         }
         return false;
     }

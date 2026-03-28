@@ -6,6 +6,7 @@ import com.lemondev.minecraftdouququ.module.combat.attribute.CritChance;
 import com.lemondev.minecraftdouququ.module.combat.attribute.CritDamage;
 import com.lemondev.minecraftdouququ.module.combat.attribute.DefensePower;
 import com.lemondev.minecraftdouququ.module.combat.attribute.HealthPoint;
+import com.lemondev.minecraftdouququ.module.combat.attribute.MoveSpeed;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -32,6 +33,7 @@ public final class SkillCommonFunctions {
         AttackSpeed.tick(currentTick);
         DefensePower.tick(currentTick);
         HealthPoint.tick(currentTick);
+        MoveSpeed.tick(currentTick);
         CritChance.tick(currentTick);
         CritDamage.tick(currentTick);
     }
@@ -51,13 +53,22 @@ public final class SkillCommonFunctions {
         DefensePower.applyBuffPercent(target, percent, seconds, currentTick);
     }
 
+    public void applyDefenseBuffValue(LivingEntity target, double value, int seconds, long currentTick) {
+        DefensePower.applyBuffValue(target, value, seconds, currentTick);
+    }
+
     public void applyAttackSpeedBuffPercent(LivingEntity target, double percent, int seconds, long currentTick) {
         if (!target.isAlive()) {
             return;
         }
         AttackSpeed.applyBuffPercent(target, percent, seconds, currentTick);
-        int amplifier = Math.max(0, (int) Math.round(percent * 4.0D));
-        target.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.HASTE, seconds * 20, amplifier));
+    }
+
+    public void applyMoveSpeedBuffPercent(LivingEntity target, double percent, int seconds, long currentTick) {
+        if (!target.isAlive()) {
+            return;
+        }
+        MoveSpeed.applyBuffPercent(target, percent, seconds, currentTick);
     }
 
     public void applyTemporaryMaxHealthPercent(LivingEntity target, double percent, int seconds, long currentTick) {

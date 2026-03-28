@@ -3,8 +3,6 @@ package com.lemondev.minecraftdouququ.module.combat.skill.skills;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class jdxb implements mob_skill_handler {
@@ -24,7 +22,7 @@ public final class jdxb implements mob_skill_handler {
             if (!ally.isAlive() || caster.squaredDistanceTo(ally) > 64.0D) {
                 continue;
             }
-            ally.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 5 * 20, 0));
+            commonFunctions.applyDefenseBuffValue(ally, 5.0D, 5, currentTick);
             affected++;
         }
         return affected > 0;

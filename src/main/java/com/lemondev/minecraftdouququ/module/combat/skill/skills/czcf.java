@@ -4,8 +4,6 @@ import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.mob_skill_utils;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class czcf implements mob_skill_handler {
@@ -26,7 +24,7 @@ public final class czcf implements mob_skill_handler {
         if (lowest == null) {
             return false;
         }
-        lowest.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, BLESS_TICKS, 2));
+        commonFunctions.applyDefenseBuffPercent(lowest, 0.60D, BLESS_TICKS / 20, currentTick);
         return true;
     }
 }

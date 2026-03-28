@@ -26,7 +26,7 @@ public final class sdxq implements mob_skill_handler {
             long currentTick
     ) {
         int seconds = mob_skill_utils.extractSeconds(effectText, 5);
-        caster.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, seconds * 20, 0));
+        commonFunctions.applyDefenseBuffPercent(caster, 0.2D, seconds, currentTick);
         caster.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, seconds * 20, 10));
         caster.setVelocity(0.0D, 0.0D, 0.0D);
         spawnHealRangeRing(caster);

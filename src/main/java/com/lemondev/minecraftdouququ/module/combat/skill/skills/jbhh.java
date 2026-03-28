@@ -34,7 +34,7 @@ public final class jbhh implements mob_skill_handler {
             return false;
         }
         target.setHealth(Math.max(1.0F, target.getMaxHealth() * 0.35F));
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 40, 1));
+        commonFunctions.applyHealPerSecond(target, target.getMaxHealth() * 0.08D, 2, currentTick);
         if (target.getEntityWorld() instanceof ServerWorld world) {
             world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, target.getX(), target.getBodyY(0.5D), target.getZ(), 30, 0.4D, 0.5D, 0.4D, 0.05D);
         }

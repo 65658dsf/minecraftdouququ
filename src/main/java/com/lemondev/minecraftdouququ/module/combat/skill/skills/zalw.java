@@ -41,7 +41,7 @@ public final class zalw implements mob_skill_handler {
             commonFunctions.applyAttackBuffPercent(highestHealthAlly, 0.3D, seconds, currentTick);
             buffName = "伤害提升30%";
         } else {
-            highestHealthAlly.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, seconds * 20, 1));
+            commonFunctions.applyDefenseBuffPercent(highestHealthAlly, 0.3D, seconds, currentTick);
             buffName = "防御提升30%";
         }
         server.getPlayerManager().broadcast(

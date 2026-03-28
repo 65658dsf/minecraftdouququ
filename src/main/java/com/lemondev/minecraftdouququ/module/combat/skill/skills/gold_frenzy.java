@@ -22,7 +22,7 @@ public final class gold_frenzy implements mob_skill_handler {
             return false;
         }
         fixed_mob_skill_support.attackBuff(commonFunctions, target, 0.20D, 2, currentTick);
-        fixed_mob_skill_support.moveSpeedBuff(target, 0.20D, 2);
+        fixed_mob_skill_support.moveSpeedBuff(commonFunctions, target, 0.20D, 2, currentTick);
         return true;
     }
 }

@@ -23,6 +23,8 @@ public final class whcz implements mob_skill_handler {
     private static final long RETREAT_TICKS = 10L;
     private static final long CHARGE_TICKS = 80L;
     private static final long TRAIL_PERSIST_TICKS = 80L;
+    private static final double CHARGE_MIN_SPEED = 0.34D;
+    private static final double CHARGE_MAX_SPEED = 0.58D;
     private static final Map<UUID, ChargeState> CHARGE_STATES = new HashMap<>();
     private static final Map<UUID, List<TrailPoint>> TRAILS = new HashMap<>();
     private final Map<UUID, Long> nextCastTick = new HashMap<>();
@@ -68,12 +70,16 @@ public final class whcz implements mob_skill_handler {
                 iterator.remove();
                 continue;
             }
+            if (state.hitApplied()) {
+                caster.setVelocity(caster.getVelocity().multiply(0.2D));
+                iterator.remove();
+                continue;
+            }
             LivingEntity target = findLiving(server, state.targetId());
             if (target == null || !target.isAlive()) {
                 iterator.remove();
                 continue;
             }
-            appendTrailPoint(caster, currentTick + TRAIL_PERSIST_TICKS);
             if (currentTick < state.retreatUntilTick()) {
                 continue;
             }
@@ -82,11 +88,14 @@ public final class whcz implements mob_skill_handler {
                 continue;
             }
             Vec3d dir = toTarget.normalize();
-            caster.setVelocity(dir.x * 1.15D, 0.0D, dir.z * 1.15D);
-            spawnChargePathParticles(caster, target);
-            if (!state.hitApplied() && caster.squaredDistanceTo(target) <= 4.0D) {
+            double distance = Math.sqrt(toTarget.lengthSquared());
+            double speed = Math.min(CHARGE_MAX_SPEED, Math.max(CHARGE_MIN_SPEED, distance * 0.18D));
+            caster.setVelocity(dir.x * speed, 0.0D, dir.z * speed);
+            appendTrailPoint(caster, dir, currentTick + TRAIL_PERSIST_TICKS);
+            if (caster.squaredDistanceTo(target) <= 4.0D) {
                 applyChargeHit(caster, target);
-                entry.setValue(new ChargeState(state.targetId(), state.retreatUntilTick(), state.endTick(), true));
+                caster.setVelocity(caster.getVelocity().multiply(0.2D));
+                iterator.remove();
             }
         }
         tickTrailParticles(server, currentTick);
@@ -103,29 +112,13 @@ public final class whcz implements mob_skill_handler {
         enemy.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 4 * 20, 0));
     }
 
-    private static void spawnChargePathParticles(LivingEntity caster, LivingEntity target) {
-        if (!(caster.getEntityWorld() instanceof ServerWorld world)) {
-            return;
-        }
-        Vec3d from = new Vec3d(caster.getX(), caster.getBodyY(0.4D), caster.getZ());
-        Vec3d to = new Vec3d(target.getX(), target.getBodyY(0.4D), target.getZ());
-        Vec3d delta = to.subtract(from);
-        double length = delta.length();
-        if (length < 0.1D) {
-            return;
-        }
-        Vec3d step = delta.normalize().multiply(0.25D);
-        int points = Math.min(48, Math.max(1, (int) Math.floor(length / 0.25D)));
-        Vec3d pos = from;
-        for (int i = 0; i < points; i++) {
-            world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.x, pos.y, pos.z, 3, 0.04D, 0.04D, 0.04D, 0.0D);
-            pos = pos.add(step);
-        }
-    }
-
-    private static void appendTrailPoint(LivingEntity caster, long endTick) {
+    private static void appendTrailPoint(LivingEntity caster, Vec3d direction, long endTick) {
+        Vec3d backward = direction.lengthSquared() > 1.0E-6D
+                ? direction.normalize().multiply(0.85D)
+                : Vec3d.ZERO;
+        Vec3d trailPos = new Vec3d(caster.getX(), caster.getBodyY(0.35D), caster.getZ()).subtract(backward);
         TRAILS.computeIfAbsent(caster.getUuid(), key -> new ArrayList<>())
-                .add(new TrailPoint(caster.getX(), caster.getBodyY(0.35D), caster.getZ(), endTick));
+                .add(new TrailPoint(trailPos.x, trailPos.y, trailPos.z, endTick));
     }
 
     private static void tickTrailParticles(MinecraftServer server, long currentTick) {

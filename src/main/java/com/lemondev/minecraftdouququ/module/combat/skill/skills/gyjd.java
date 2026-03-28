@@ -3,8 +3,6 @@ package com.lemondev.minecraftdouququ.module.combat.skill.skills;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class gyjd implements mob_skill_handler {
@@ -19,7 +17,7 @@ public final class gyjd implements mob_skill_handler {
             String damageFormula,
             long currentTick
     ) {
-        caster.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 6 * 20, 1));
+        commonFunctions.applyMoveSpeedBuffPercent(caster, 0.5D, 6, currentTick);
         commonFunctions.applyAttackSpeedBuffPercent(caster, 0.5D, 6, currentTick);
         return true;
     }

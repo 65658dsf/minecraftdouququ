@@ -58,12 +58,11 @@ final class fixed_mob_skill_support {
         commonFunctions.applyAttackSpeedBuffPercent(target, percent, seconds, currentTick);
     }
 
-    static void moveSpeedBuff(LivingEntity target, double percent, int seconds) {
+    static void moveSpeedBuff(SkillCommonFunctions commonFunctions, LivingEntity target, double percent, int seconds, long currentTick) {
         if (target == null || !target.isAlive() || seconds <= 0) {
             return;
         }
-        int amplifier = Math.max(0, (int) Math.round(percent * 5.0D) - 1);
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, seconds * 20, amplifier));
+        commonFunctions.applyMoveSpeedBuffPercent(target, percent, seconds, currentTick);
     }
 
     static void blind(LivingEntity target, int seconds) {
@@ -119,7 +118,7 @@ final class fixed_mob_skill_support {
                 attackSpeedBuff(commonFunctions, ally, attackSpeedPercent, seconds, currentTick);
             }
             if (moveSpeedPercent != 0.0D) {
-                moveSpeedBuff(ally, moveSpeedPercent, seconds);
+                moveSpeedBuff(commonFunctions, ally, moveSpeedPercent, seconds, currentTick);
             }
         }
     }

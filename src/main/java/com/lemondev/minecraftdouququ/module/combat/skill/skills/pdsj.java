@@ -3,8 +3,6 @@ package com.lemondev.minecraftdouququ.module.combat.skill.skills;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class pdsj implements mob_skill_handler {
@@ -25,7 +23,7 @@ public final class pdsj implements mob_skill_handler {
                 continue;
             }
             commonFunctions.applyAttackSpeedBuffPercent(ally, 0.3D, 5, currentTick);
-            ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 5 * 20, 0));
+            commonFunctions.applyMoveSpeedBuffPercent(ally, 0.2D, 5, currentTick);
             affected++;
         }
         return affected > 0;

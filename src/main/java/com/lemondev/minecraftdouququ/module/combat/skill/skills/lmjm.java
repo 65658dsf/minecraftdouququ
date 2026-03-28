@@ -7,8 +7,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
@@ -50,7 +48,7 @@ public final class lmjm implements mob_skill_handler {
                 target.setHealth(target.getMaxHealth());
             }
         }
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20, 4));
+        commonFunctions.applyDefenseBuffPercent(target, 1.0D, 1, currentTick);
         if (target.getEntityWorld() instanceof ServerWorld serverWorld) {
             serverWorld.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, target.getX(), target.getBodyY(0.5D), target.getZ(), 30, 0.4D, 0.5D, 0.4D, 0.05D);
         }

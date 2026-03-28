@@ -4,8 +4,6 @@ import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import com.lemondev.minecraftdouququ.module.combat.skill.mobs.mob_skill_utils;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class mzdc implements mob_skill_handler {
@@ -28,7 +26,7 @@ public final class mzdc implements mob_skill_handler {
         if (roll == 0) {
             commonFunctions.applyHealPerSecond(target, target.getMaxHealth() * 0.03D, 4, currentTick);
         } else if (roll == 1) {
-            target.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 4 * 20, 0));
+            commonFunctions.applyDefenseBuffPercent(target, 0.20D, 4, currentTick);
         } else {
             commonFunctions.applyAttackBuffPercent(target, 0.2D, 4, currentTick);
         }

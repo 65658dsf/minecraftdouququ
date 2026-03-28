@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class gghl implements mob_skill_handler {
@@ -29,9 +27,6 @@ public final class gghl implements mob_skill_handler {
         double speedPercent = extractPercent(SPEED_PERCENT_PATTERN, effectText, 20.0D);
         double attackSpeedPercent = extractPercent(ATTACK_SPEED_PERCENT_PATTERN, effectText, 10.0D);
         int seconds = extractSeconds(effectText, 3);
-        int duration = seconds * 20;
-        int speedAmplifier = toAmplifier(speedPercent);
-        int hasteAmplifier = toAmplifier(attackSpeedPercent);
         int affected = 0;
         for (LivingEntity ally : allies) {
             if (!ally.isAlive() || ally == caster) {
@@ -41,21 +36,14 @@ public final class gghl implements mob_skill_handler {
                 continue;
             }
             if (speedPercent > 0.0D) {
-                ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, duration, speedAmplifier));
+                commonFunctions.applyMoveSpeedBuffPercent(ally, speedPercent / 100.0D, seconds, currentTick);
             }
             if (attackSpeedPercent > 0.0D) {
-                ally.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, duration, hasteAmplifier));
+                commonFunctions.applyAttackSpeedBuffPercent(ally, attackSpeedPercent / 100.0D, seconds, currentTick);
             }
             affected++;
         }
         return affected > 0;
-    }
-
-    private int toAmplifier(double percent) {
-        if (percent <= 0.0D) {
-            return 0;
-        }
-        return Math.max(0, (int) Math.round(percent / 20.0D) - 1);
     }
 
     private double extractPercent(Pattern pattern, String text, double fallback) {

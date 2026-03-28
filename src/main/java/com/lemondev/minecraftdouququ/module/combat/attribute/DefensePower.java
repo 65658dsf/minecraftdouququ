@@ -19,6 +19,21 @@ public final class DefensePower {
         }
         var armorAttr = target.getAttributeInstance(EntityAttributes.ARMOR);
         var toughAttr = target.getAttributeInstance(EntityAttributes.ARMOR_TOUGHNESS);
+        double armorDelta = armorAttr != null ? armorAttr.getValue() * percent : 0.0D;
+        double toughDelta = toughAttr != null ? toughAttr.getValue() * percent : 0.0D;
+        applyBuffInternal(target, armorDelta, toughDelta, seconds, currentTick);
+    }
+
+    public static void applyBuffValue(LivingEntity target, double armorValue, int seconds, long currentTick) {
+        if (!target.isAlive() || seconds <= 0 || armorValue == 0.0D) {
+            return;
+        }
+        applyBuffInternal(target, armorValue, 0.0D, seconds, currentTick);
+    }
+
+    private static void applyBuffInternal(LivingEntity target, double armorDelta, double toughDelta, int seconds, long currentTick) {
+        var armorAttr = target.getAttributeInstance(EntityAttributes.ARMOR);
+        var toughAttr = target.getAttributeInstance(EntityAttributes.ARMOR_TOUGHNESS);
         if (armorAttr == null && toughAttr == null) {
             return;
         }
@@ -36,12 +51,10 @@ public final class DefensePower {
         double originArmor = armorAttr != null ? armorAttr.getBaseValue() : 0.0D;
         double originToughness = toughAttr != null ? toughAttr.getBaseValue() : 0.0D;
         if (armorAttr != null) {
-            double armorTotal = armorAttr.getValue();
-            armorAttr.setBaseValue(originArmor + armorTotal * percent);
+            armorAttr.setBaseValue(originArmor + armorDelta);
         }
         if (toughAttr != null) {
-            double toughTotal = toughAttr.getValue();
-            toughAttr.setBaseValue(originToughness + toughTotal * percent);
+            toughAttr.setBaseValue(originToughness + toughDelta);
         }
         BUFFS.put(target.getUuid(), new TimedBuff(target, originArmor, originToughness, currentTick + (long) seconds * 20L));
     }

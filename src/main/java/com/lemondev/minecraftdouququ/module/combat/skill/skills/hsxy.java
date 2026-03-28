@@ -3,8 +3,6 @@ package com.lemondev.minecraftdouququ.module.combat.skill.skills;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class hsxy implements mob_skill_handler {
@@ -25,7 +23,7 @@ public final class hsxy implements mob_skill_handler {
                 continue;
             }
             commonFunctions.applyAttackBuffPercent(ally, 0.15D, 6, currentTick);
-            ally.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 6 * 20, 0));
+            commonFunctions.applyDefenseBuffPercent(ally, 0.15D, 6, currentTick);
             count++;
         }
         return count > 0;

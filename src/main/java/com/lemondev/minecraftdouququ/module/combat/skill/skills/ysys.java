@@ -32,7 +32,7 @@ public final class ysys implements mob_skill_handler {
             return false;
         }
         target.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 3 * 20, 0));
-        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 3 * 20, 1));
+        commonFunctions.applyMoveSpeedBuffPercent(target, 0.4D, 3, currentTick);
         nextInvisTick.put(target.getUuid(), currentTick + ACTIVE_COOLDOWN_TICKS);
         if (target.getRandom().nextDouble() < 0.4D && target.getEntityWorld() instanceof ServerWorld) {
             return true;

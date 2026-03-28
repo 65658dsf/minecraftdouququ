@@ -85,7 +85,7 @@ public final class fzfs implements mob_skill_handler {
         }
         clone.setHealth((float) (hp != null ? hp.getBaseValue() : 5.0D));
         int seconds = mob_skill_utils.extractSeconds(effectText, 10);
-        clone.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, seconds * 20, 0));
+        commonFunctions.applyHealPerSecond(clone, clone.getMaxHealth() * 0.04D, seconds, currentTick);
         world.spawnEntity(clone);
         long expireTick = currentTick + seconds * 20L;
         clonesByCaster.computeIfAbsent(caster.getUuid(), key -> new ArrayList<>()).add(new CloneInfo(clone.getUuid(), expireTick));

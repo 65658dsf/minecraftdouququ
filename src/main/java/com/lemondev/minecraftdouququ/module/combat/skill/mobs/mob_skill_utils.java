@@ -173,9 +173,9 @@ public final class mob_skill_utils {
             }
         }
         if (effectText.contains("移动速度提升") || effectText.contains("加速")) {
-            int amp = Math.max(0, (int) Math.round(extractPercent(effectText, 20.0D) / 20.0D) - 1);
+            double moveSpeedPercent = extractPercent(effectText, 20.0D) / 100.0D;
             for (LivingEntity ally : allies) {
-                ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, seconds * 20, amp));
+                commonFunctions.applyMoveSpeedBuffPercent(ally, moveSpeedPercent, seconds, currentTick);
                 applied = true;
             }
         }

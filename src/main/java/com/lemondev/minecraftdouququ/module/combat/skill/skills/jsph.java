@@ -7,8 +7,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 
@@ -52,7 +50,8 @@ public final class jsph implements mob_skill_handler {
         }
         moveToShoulder(caster, hostLiving);
         commonFunctions.applyAttackBuffPercent(hostLiving, SHOULDER_BUFF, 1, currentTick);
-        hostLiving.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20, 0));
+        commonFunctions.applyDefenseBuffPercent(hostLiving, SHOULDER_BUFF, 1, currentTick);
+        commonFunctions.applyMoveSpeedBuffPercent(hostLiving, SHOULDER_BUFF, 1, currentTick);
         return false;
     }
 

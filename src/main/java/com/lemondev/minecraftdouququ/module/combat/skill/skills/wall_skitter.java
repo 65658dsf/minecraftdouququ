@@ -21,7 +21,7 @@ public final class wall_skitter implements mob_skill_handler {
         if (!fixed_mob_skill_support.roll(target, 0.20D)) {
             return false;
         }
-        fixed_mob_skill_support.moveSpeedBuff(target, 0.20D, 2);
+        fixed_mob_skill_support.moveSpeedBuff(commonFunctions, target, 0.20D, 2, currentTick);
         fixed_mob_skill_support.attackSpeedBuff(commonFunctions, target, 0.20D, 2, currentTick);
         return true;
     }

@@ -3,8 +3,6 @@ package com.lemondev.minecraftdouququ.module.combat.skill.skills;
 import com.lemondev.minecraftdouququ.module.combat.skill.SkillCommonFunctions;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 
 public final class rmhy implements mob_skill_handler {
@@ -24,7 +22,7 @@ public final class rmhy implements mob_skill_handler {
             if (!ally.isAlive()) {
                 continue;
             }
-            ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 5 * 20, 1));
+            commonFunctions.applyMoveSpeedBuffPercent(ally, 0.3D, 5, currentTick);
             commonFunctions.applyAttackBuffPercent(ally, 0.5D, 5, currentTick);
             count++;
         }
