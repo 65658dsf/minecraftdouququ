@@ -382,6 +382,39 @@ public final class MobSkillExecutor {
         skillHandlers.put("ysys", new ysys());
         skillHandlers.put("xsyt", new xsyt());
         skillHandlers.put("jbhh", new jbhh());
+        skillHandlers.put("bamboo_focus", new bamboo_focus());
+        skillHandlers.put("lazy_counter", new lazy_counter());
+        skillHandlers.put("yin_yang_guard", new yin_yang_guard());
+        skillHandlers.put("spit_barrage", new spit_barrage());
+        skillHandlers.put("pack_guard", new pack_guard());
+        skillHandlers.put("caravan_cover", new caravan_cover());
+        skillHandlers.put("guard_spit", new guard_spit());
+        skillHandlers.put("trade_route_alarm", new trade_route_alarm());
+        skillHandlers.put("caravan_bell", new caravan_bell());
+        skillHandlers.put("venom_sting", new venom_sting());
+        skillHandlers.put("swarm_fury", new swarm_fury());
+        skillHandlers.put("queen_signal", new queen_signal());
+        skillHandlers.put("crossbow_shot", new crossbow_shot());
+        skillHandlers.put("gold_frenzy", new gold_frenzy());
+        skillHandlers.put("loot_clamor", new loot_clamor());
+        skillHandlers.put("gold_blade", new gold_blade());
+        skillHandlers.put("rage_chain", new rage_chain());
+        skillHandlers.put("undead_clamor", new undead_clamor());
+        skillHandlers.put("frost_paw", new frost_paw());
+        skillHandlers.put("ice_roar", new ice_roar());
+        skillHandlers.put("glacier_guard", new glacier_guard());
+        skillHandlers.put("venom_bite", new venom_bite());
+        skillHandlers.put("wall_skitter", new wall_skitter());
+        skillHandlers.put("venom_spread", new venom_spread());
+        skillHandlers.put("web_snare", new web_snare());
+        skillHandlers.put("pounce_strike", new pounce_strike());
+        skillHandlers.put("web_hunt", new web_hunt());
+        skillHandlers.put("ender_smash", new ender_smash());
+        skillHandlers.put("void_shift", new void_shift());
+        skillHandlers.put("void_pressure", new void_pressure());
+        skillHandlers.put("throat_bite", new throat_bite());
+        skillHandlers.put("pack_howl", new pack_howl());
+        skillHandlers.put("hunt_howl", new hunt_howl());
     }
 
     private void applyEffectOnEnemies(String effectText, List<LivingEntity> enemies) {
