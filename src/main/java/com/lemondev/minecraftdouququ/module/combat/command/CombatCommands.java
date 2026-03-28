@@ -35,6 +35,10 @@ public final class CombatCommands {
                         .then(CommandManager.literal("all")
                                 .executes(CombatCommands::resetAll)))
                 .then(CommandManager.literal("duel")
+                        .then(CommandManager.literal("start")
+                                .executes(CombatCommands::duelStart))
+                        .then(CommandManager.literal("stop")
+                                .executes(CombatCommands::duelStop))
                         .then(CommandManager.literal("status")
                                 .executes(CombatCommands::duelStatus))
                         .then(CommandManager.literal("power")
@@ -93,6 +97,26 @@ public final class CombatCommands {
                         + "，红方战力: " + String.format("%.0f", power.redPower())
                         + "，蓝方战力: " + String.format("%.0f", power.bluePower())
                         + "，战力差: " + String.format("%.1f%%", power.diffPercent())), false);
+        return 1;
+    }
+
+    private static int duelStart(CommandContext<ServerCommandSource> context) {
+        CombatRuntime.DuelControlResult result = CombatRuntime.get().startDuel(context.getSource().getServer());
+        if (!result.success()) {
+            context.getSource().sendError(Text.literal(result.message()));
+            return 0;
+        }
+        context.getSource().sendFeedback(() -> Text.literal(result.message()), true);
+        return 1;
+    }
+
+    private static int duelStop(CommandContext<ServerCommandSource> context) {
+        CombatRuntime.DuelControlResult result = CombatRuntime.get().stopDuel(context.getSource().getServer());
+        if (!result.success()) {
+            context.getSource().sendError(Text.literal(result.message()));
+            return 0;
+        }
+        context.getSource().sendFeedback(() -> Text.literal(result.message()), true);
         return 1;
     }
 

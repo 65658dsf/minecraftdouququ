@@ -379,21 +379,27 @@ public final class CombatRuntime {
 
     public void startDuel(ServerPlayerEntity starter) {
         MinecraftServer server = ((ServerWorld) starter.getEntityWorld()).getServer();
+        DuelControlResult result = startDuelInternal(server);
+        Formatting formatting = result.success() ? Formatting.GREEN : Formatting.RED;
+        starter.sendMessage(Text.literal(result.message()).formatted(formatting), true);
+    }
+
+    public DuelControlResult startDuel(MinecraftServer server) {
+        return startDuelInternal(server);
+    }
+
+    private DuelControlResult startDuelInternal(MinecraftServer server) {
+        if (duelStarted) {
+            return new DuelControlResult(false, "当前阵营决斗已在进行中");
+        }
         growthConfigService.initialize();
         refreshFactionEntities(server);
         DuelSnapshot snapshot = duelSnapshot(server);
         if (snapshot.redAlive() == 0 && snapshot.blueAlive() == 0) {
-            starter.sendMessage(Text.literal("当前没有已标记阵营的生物").formatted(Formatting.RED), true);
-            return;
+            return new DuelControlResult(false, "当前没有已标记阵营的生物");
         }
         if (snapshot.redAlive() == 0 || snapshot.blueAlive() == 0) {
-            starter.sendMessage(Text.literal("必须先同时存在红方与蓝方生物，才能开始战斗").formatted(Formatting.RED), true);
-            duelStarted = false;
-            lastWinnerFactionId = null;
-            previousRedAlive = 0;
-            previousBlueAlive = 0;
-            applyFactionMobAi(server, false);
-            return;
+            return new DuelControlResult(false, "必须先同时存在红方与蓝方生物，才能开始战斗");
         }
         applyFactionMobAi(server, true);
         duelStarted = true;
@@ -402,7 +408,16 @@ public final class CombatRuntime {
         lastWinnerFactionId = null;
         previousRedAlive = snapshot.redAlive();
         previousBlueAlive = snapshot.blueAlive();
-        starter.sendMessage(Text.literal("阵营战斗已开始").formatted(Formatting.GREEN), true);
+        pendingKillCredits.clear();
+        return new DuelControlResult(true, "阵营战斗已开始");
+    }
+
+    public DuelControlResult stopDuel(MinecraftServer server) {
+        if (!duelStarted) {
+            return new DuelControlResult(false, "当前没有进行中的阵营决斗");
+        }
+        stopDuelInternal(server);
+        return new DuelControlResult(true, "已停止阵营决斗");
     }
 
     private void markEntityFaction(ServerPlayerEntity operator, Entity entity, Faction faction) {
@@ -419,7 +434,7 @@ public final class CombatRuntime {
         dataStore.markDirty();
         applyFactionVisual(livingEntity, faction);
         setEntityAiEnabled(livingEntity, false);
-        Text message = Text.literal("已标记 " + livingEntity.getType().getName().getString() + " 为" + faction.displayName()).formatted(faction.color());
+        Text message = Text.literal("已标记" + livingEntity.getType().getName().getString() + " 为 " + faction.displayName()).formatted(faction.color());
         operator.sendMessage(message, true);
     }
 
@@ -433,7 +448,7 @@ public final class CombatRuntime {
         if (!summon_tracker.isTracked(entity.getUuid())) {
             String display = entity.getType().getName().getString()
                     + " [" + healthText + "]"
-                    + " ★" + star
+                    + " ☆" + star
                     + " K" + killCount
                     + " P" + String.format(Locale.ROOT, "%.0f", power);
             entity.setCustomName(Text.literal(display).formatted(faction.color()));
@@ -896,7 +911,7 @@ public final class CombatRuntime {
         dataStore.markDirty();
         dataStore.getEntityFaction(killer.getUuid()).ifPresent(factionId -> applyFactionVisual(killer, Faction.fromId(factionId)));
         if (killerState.star() > before) {
-            Text text = Text.literal(killer.getType().getName().getString() + " 升至 ★" + killerState.star()).formatted(Formatting.GOLD);
+            Text text = Text.literal(killer.getType().getName().getString() + " 升至 ☆" + killerState.star()).formatted(Formatting.GOLD);
             server.getPlayerManager().broadcast(text, false);
             dataStore.getEntityFaction(killer.getUuid()).ifPresent(factionId -> {
                 Faction faction = Faction.fromId(factionId);
@@ -1321,6 +1336,9 @@ public final class CombatRuntime {
     public record DuelSnapshot(int redAlive, int blueAlive, String winner) {
     }
 
+    public record DuelControlResult(boolean success, String message) {
+    }
+
     public record DuelPowerSnapshot(double redPower, double bluePower, double diffPercent, String leader) {
     }
 
@@ -1328,6 +1346,17 @@ public final class CombatRuntime {
     }
 
     private record KillCredit(UUID attackerUuid, long expireTick) {
+    }
+
+    private void stopDuelInternal(MinecraftServer server) {
+        duelStarted = false;
+        duelStats = new DuelStats();
+        duelStartTick = 0L;
+        lastWinnerFactionId = null;
+        previousRedAlive = 0;
+        previousBlueAlive = 0;
+        pendingKillCredits.clear();
+        applyFactionMobAi(server, false);
     }
 
     private void applyFactionMobAi(MinecraftServer server, boolean aiEnabled) {
