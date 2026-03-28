@@ -2,6 +2,7 @@ package com.lemondev.minecraftdouququ.module.combat.runtime;
 
 import com.lemondev.minecraftdouququ.module.combat.attribute.DamageTakenAmplifier;
 import com.lemondev.minecraftdouququ.module.combat.attribute.AttackPower;
+import com.lemondev.minecraftdouququ.module.combat.attribute.EquipmentAttributeNeutralizer;
 import com.lemondev.minecraftdouququ.module.combat.config.MobGrowthConfigService;
 import com.lemondev.minecraftdouququ.module.combat.data.CombatDataStore;
 import com.lemondev.minecraftdouququ.module.combat.data.MobCombatState;
@@ -47,7 +48,9 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -74,6 +77,7 @@ public final class CombatRuntime {
     private final SkillRegistry skillRegistry = SkillRegistry.get();
     private final Map<UUID, DamageTextInfo> damageTexts = new HashMap<>();
     private final Map<UUID, Float> healthSnapshot = new HashMap<>();
+    private final Map<UUID, Deque<Float>> pendingDamageHealth = new HashMap<>();
     private final Map<UUID, KillCredit> pendingKillCredits = new HashMap<>();
     private String lastWinnerFactionId;
     private boolean duelStarted;
@@ -103,6 +107,7 @@ public final class CombatRuntime {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             tickHealTexts(server, server.getTicks());
             tickDamageTexts(server, server.getTicks());
+            refreshFactionEquipmentBonuses(server);
             if (server.getTicks() % 20 == 0) {
                 cleanupTaggedDamageTexts(server);
             }
@@ -119,39 +124,68 @@ public final class CombatRuntime {
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onRightClickEntity(player, world, hand, entity));
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> onLeftClickBlock(player, world, hand));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> onLeftClickEntity(player, world, hand, entity));
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-            String targetFaction = dataStore.getEntityFaction(entity.getUuid()).orElse(null);
-            if (targetFaction != null && shouldIgnoreFactionEnvironmentalDamage(source)) {
-                return false;
-            }
-            Entity attacker = source.getAttacker();
-            if (!(attacker instanceof LivingEntity livingAttacker)) {
-                return true;
-            }
-            if (livingAttacker == entity) {
-                return true;
-            }
-            String attackerFaction = dataStore.getEntityFaction(livingAttacker.getUuid()).orElse(null);
-            if (attackerFaction == null) {
-                return true;
-            }
-            if (targetFaction == null) {
-                return true;
-            }
-            return !attackerFaction.equals(targetFaction);
-        });
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
-            if (damageTaken <= 0.01F) {
-                return;
-            }
-            MinecraftServer server = entity.getEntityWorld().getServer();
-            if (server == null) {
-                return;
-            }
-            recordDamageEvent(entity, damageTaken, source, server.getTicks());
-            spawnDamageText(entity, damageTaken, server.getTicks(), detectDamageTextType(source));
-            processDeferredKill(server, entity, source, server.getTicks());
-        });
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(this::allowDamage);
+        ServerLivingEntityEvents.AFTER_DAMAGE.register(this::afterDamage);
+    }
+
+    private boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
+        String targetFaction = dataStore.getEntityFaction(entity.getUuid()).orElse(null);
+        if (targetFaction != null && shouldIgnoreFactionEnvironmentalDamage(source)) {
+            return false;
+        }
+        Entity attacker = source.getAttacker();
+        if (!(attacker instanceof LivingEntity livingAttacker)) {
+            pushHealthBeforeDamage(entity);
+            return true;
+        }
+        if (livingAttacker == entity) {
+            pushHealthBeforeDamage(entity);
+            return true;
+        }
+        String attackerFaction = dataStore.getEntityFaction(livingAttacker.getUuid()).orElse(null);
+        if (attackerFaction == null) {
+            pushHealthBeforeDamage(entity);
+            return true;
+        }
+        if (targetFaction == null) {
+            pushHealthBeforeDamage(entity);
+            return true;
+        }
+        boolean allowed = !attackerFaction.equals(targetFaction);
+        if (allowed) {
+            pushHealthBeforeDamage(entity);
+        }
+        return allowed;
+    }
+
+    private void afterDamage(LivingEntity entity, DamageSource source, float baseDamageTaken, float damageTaken, boolean blocked) {
+        float actualDamage = consumeActualDamage(entity, damageTaken);
+        if (actualDamage <= 0.01F) {
+            return;
+        }
+        MinecraftServer server = entity.getEntityWorld().getServer();
+        if (server == null) {
+            return;
+        }
+        recordDamageEvent(entity, actualDamage, source, server.getTicks());
+        spawnDamageText(entity, actualDamage, server.getTicks(), detectDamageTextType(source));
+        processDeferredKill(server, entity, source, server.getTicks());
+    }
+
+    private void pushHealthBeforeDamage(LivingEntity entity) {
+        pendingDamageHealth.computeIfAbsent(entity.getUuid(), ignored -> new ArrayDeque<>()).addLast(entity.getHealth());
+    }
+
+    private float consumeActualDamage(LivingEntity entity, float fallback) {
+        Deque<Float> snapshots = pendingDamageHealth.get(entity.getUuid());
+        if (snapshots == null || snapshots.isEmpty()) {
+            return fallback;
+        }
+        float before = snapshots.removeLast();
+        if (snapshots.isEmpty()) {
+            pendingDamageHealth.remove(entity.getUuid());
+        }
+        return Math.max(0.0F, before - entity.getHealth());
     }
 
     private void spawnDamageText(LivingEntity target, float amount, long currentTick, DamageTextType type) {
@@ -740,6 +774,15 @@ public final class CombatRuntime {
             }
             if (living.getFrozenTicks() > 0) {
                 living.setFrozenTicks(0);
+            }
+        }
+    }
+
+    private void refreshFactionEquipmentBonuses(MinecraftServer server) {
+        for (UUID entityUuid : dataStore.allEntityFactions().keySet()) {
+            Entity entity = findEntity(server, entityUuid);
+            if (entity instanceof LivingEntity living && living.isAlive()) {
+                EquipmentAttributeNeutralizer.refresh(living);
             }
         }
     }

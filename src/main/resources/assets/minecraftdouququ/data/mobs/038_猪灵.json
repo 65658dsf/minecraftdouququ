@@ -40,26 +40,37 @@
   },
   "skills": [
     {
-      "id": "gold_frenzy",
-      "name": "贪金狂袭",
-      "cooldown": 7,
+      "id": "crossbow_shot",
+      "name": "弩箭点射",
       "type": "主动",
-      "triggerCondition": "击杀后触发",
-      "description": "贪欲激发斗性，下一击伤害提高。",
-      "damageFormula": "基础攻击*1.35+1",
-      "skillBackground": "猪灵对战利品的执念会转化为攻击性。",
-      "effect": "下次攻击强化并提升移速"
+      "cooldown": 8,
+      "triggerCondition": "自动触发",
+      "description": "迅速点射后排，优先压制脆皮目标。",
+      "damageFormula": "基础攻击*1.2",
+      "skillBackground": "熟练的弩箭技巧让猪灵在混战中也能迅速找到输出窗口。",
+      "effect": "造成120%攻击伤害并致盲1秒"
     },
     {
-      "id": "crossbow_shot",
-      "name": "弩矢点射",
-      "cooldown": 8,
-      "type": "主动",
-      "triggerCondition": "中距离目标存在时",
-      "description": "快速点射压制后排目标。",
-      "damageFormula": "基础攻击*1.2+2",
-      "skillBackground": "熟练使用弩让猪灵具备远程威胁。",
-      "effect": "额外伤害并短暂破防"
+      "id": "gold_frenzy",
+      "name": "贪金狂热",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "受击时",
+      "description": "一旦被逼入战斗，便会以更凶的姿态反扑。",
+      "damageFormula": "自身增益",
+      "skillBackground": "猪灵对资源和战利品的执念，常会在危急时刻转成更强烈的攻击欲。",
+      "effect": "20%概率使攻击力提升20%，移动速度提升20%，持续2秒"
+    },
+    {
+      "id": "loot_clamor",
+      "name": "掠金鼓噪",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后会带起整队情绪，推进节奏明显提速。",
+      "damageFormula": "团队增益",
+      "skillBackground": "当更强的猪灵冲在前面时，周围同伴也会变得更敢抢更敢打。",
+      "effect": "全体友军攻击力提升15%，移动速度提升15%，持续5秒"
     }
   ],
   "story": "猪灵是偏进攻的中立突击位，节奏快，滚雪球能力强。"

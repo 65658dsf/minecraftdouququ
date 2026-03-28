@@ -42,24 +42,35 @@
     {
       "id": "guard_spit",
       "name": "护主喷击",
-      "cooldown": 6,
       "type": "主动",
-      "triggerCondition": "友军受击时",
-      "description": "快速反喷攻击威胁目标。",
-      "damageFormula": "基础攻击*1.2+1",
-      "skillBackground": "护卫本能让行商羊驼反应更激进。",
-      "effect": "额外伤害并短暂击退"
+      "cooldown": 6,
+      "triggerCondition": "自动触发",
+      "description": "主动抢先压制目标，为主人争取空间。",
+      "damageFormula": "基础攻击*1.25",
+      "skillBackground": "行商羊驼的护卫本能比普通羊驼更强，也更敢先手出击。",
+      "effect": "造成125%攻击伤害并定身1秒"
+    },
+    {
+      "id": "trade_route_alarm",
+      "name": "商路警戒",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "受击时",
+      "description": "一旦遭到威胁，会立刻提醒同伴进入战斗状态。",
+      "damageFormula": "团队增益",
+      "skillBackground": "长期跟随商队旅行让它们对危险反应极快。",
+      "effect": "20%概率使友军攻击力提升20%，持续2秒"
     },
     {
       "id": "caravan_bell",
       "name": "驼铃鼓舞",
-      "cooldown": 10,
       "type": "被动",
-      "triggerCondition": "击杀后",
-      "description": "振奋附近友军，提高短时移速。",
-      "damageFormula": "无直接伤害",
-      "skillBackground": "驼铃节奏可统一队伍推进步伐。",
-      "effect": "友军移速+12%持续2秒"
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后驼铃节奏更稳，整支队伍同步提速。",
+      "damageFormula": "团队增益",
+      "skillBackground": "清晰的驼铃声总能让商队在混战里重新找回步调。",
+      "effect": "全体友军移动速度提升20%，攻击速度提升20%，持续5秒"
     }
   ],
   "story": "行商羊驼是护卫型中程位，兼顾反制与团队节奏。"

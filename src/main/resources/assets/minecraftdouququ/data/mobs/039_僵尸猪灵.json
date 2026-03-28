@@ -40,26 +40,37 @@
   },
   "skills": [
     {
-      "id": "rage_chain",
-      "name": "亡怒连锁",
-      "cooldown": 8,
-      "type": "被动",
-      "triggerCondition": "友军阵亡时",
-      "description": "受到刺激后攻击与减伤同步提高。",
-      "damageFormula": "无直接伤害",
-      "skillBackground": "亡灵化后情绪更极端，易被刺激。",
-      "effect": "攻击+12%减伤12%持续2秒"
+      "id": "gold_blade",
+      "name": "鎏金重斩",
+      "type": "主动",
+      "cooldown": 7,
+      "triggerCondition": "自动触发",
+      "description": "借惯性爆发出更沉的一刀，压低目标状态。",
+      "damageFormula": "基础攻击*1.3",
+      "skillBackground": "亡灵化并没有让它忘记挥刀，只让每一次斩击更偏执。",
+      "effect": "造成130%攻击伤害并中毒1秒"
     },
     {
-      "id": "gold_blade",
-      "name": "镀金斩击",
-      "cooldown": 7,
-      "type": "主动",
-      "triggerCondition": "近战连击时",
-      "description": "金刀重斩打出高额收割伤害。",
-      "damageFormula": "基础攻击*1.28+2",
-      "skillBackground": "武器挥砍习惯保留于亡灵躯体。",
-      "effect": "额外伤害并附加流血1秒"
+      "id": "rage_chain",
+      "name": "亡怒回响",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "受击时",
+      "description": "受到刺激后会越打越凶，也更抗压。",
+      "damageFormula": "自身增益",
+      "skillBackground": "死后的怒意被固化在身体里，只要受创就会被再次点燃。",
+      "effect": "20%概率使攻击力提升20%，防御力提升20%，持续2秒"
+    },
+    {
+      "id": "undead_clamor",
+      "name": "群灵躁动",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后会带起整队亡灵节奏，攻防一起拔高。",
+      "damageFormula": "团队增益",
+      "skillBackground": "一名更强的僵尸猪灵，足以让整群亡灵都进入暴躁状态。",
+      "effect": "全体友军攻击力提升15%，防御力提升15%，持续5秒"
     }
   ],
   "story": "僵尸猪灵是愤怒反扑位，越在逆风中越容易爆发。"

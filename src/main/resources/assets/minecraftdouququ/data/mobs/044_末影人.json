@@ -40,26 +40,37 @@
   },
   "skills": [
     {
-      "id": "void_shift",
-      "name": "虚空瞬移",
-      "cooldown": 6,
-      "type": "被动",
-      "triggerCondition": "被远程命中时",
-      "description": "立刻瞬移换位，规避后续攻击。",
-      "damageFormula": "无直接伤害",
-      "skillBackground": "空间折跃能力让其难以被集火。",
-      "effect": "脱离锁定并移速提升"
+      "id": "ender_smash",
+      "name": "虚空重击",
+      "type": "主动",
+      "cooldown": 7,
+      "triggerCondition": "自动触发",
+      "description": "短暂蓄势后砸出高爆发一击，压制后排单位。",
+      "damageFormula": "基础攻击*1.35",
+      "skillBackground": "末影人的突袭并不讲究花哨，它只在最合适的瞬间打出最重的一下。",
+      "effect": "造成135%攻击伤害并致盲1秒"
     },
     {
-      "id": "ender_smash",
-      "name": "末影重击",
-      "cooldown": 7,
-      "type": "主动",
-      "triggerCondition": "瞬移后下一击",
-      "description": "位移后重击造成爆发伤害。",
-      "damageFormula": "基础攻击*1.35+2",
-      "skillBackground": "位移蓄势后的打击更具破坏力。",
-      "effect": "额外伤害并降防1秒"
+      "id": "void_shift",
+      "name": "瞬影偏折",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "常驻",
+      "description": "依靠空间偏折持续规避部分伤害。",
+      "damageFormula": "闪避率提升20%",
+      "skillBackground": "末影人最难处理的地方不是它能打，而是你经常打不到它。",
+      "effect": "闪避率提升20%"
+    },
+    {
+      "id": "void_pressure",
+      "name": "虚空威压",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后释放更强的压迫感，带动全队一轮爆发。",
+      "damageFormula": "团队增益",
+      "skillBackground": "当末影人真正进入猎杀状态时，连同伴都会被这股威压推着前进。",
+      "effect": "全体友军攻击力提升20%，持续5秒"
     }
   ],
   "story": "末影人是高爆发切后排单位，机动与爆发兼备。"

@@ -40,26 +40,37 @@
   },
   "skills": [
     {
-      "id": "pack_howl",
-      "name": "狼群嚎令",
-      "cooldown": 8,
-      "type": "主动",
-      "triggerCondition": "友军接近时",
-      "description": "发出嚎叫，提高附近友军攻速。",
-      "damageFormula": "无直接伤害",
-      "skillBackground": "群狼协同狩猎依赖统一号令。",
-      "effect": "友军攻速+12%持续2秒"
-    },
-    {
       "id": "throat_bite",
       "name": "锁喉撕咬",
-      "cooldown": 6,
       "type": "主动",
-      "triggerCondition": "背后命中时",
-      "description": "咬住要害打出高额单体伤害。",
-      "damageFormula": "基础攻击*1.28+1",
-      "skillBackground": "狼擅长通过咬合迅速结束战斗。",
-      "effect": "额外伤害并流血1秒"
+      "cooldown": 6,
+      "triggerCondition": "自动触发",
+      "description": "抓住近身机会迅速咬住目标，压低其机动。",
+      "damageFormula": "基础攻击*1.28",
+      "skillBackground": "狼最擅长的不是对拼，而是抓住一瞬间把目标彻底咬住。",
+      "effect": "造成128%攻击伤害并减速1秒"
+    },
+    {
+      "id": "pack_howl",
+      "name": "群狼嚎令",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "友军释放技能时",
+      "description": "同伴出手时会立刻响应，带起整队进攻节奏。",
+      "damageFormula": "团队增益",
+      "skillBackground": "狼群协同狩猎依赖统一号令，只要有人先动，其他成员就会立刻跟进。",
+      "effect": "攻击速度提升12%，持续2秒"
+    },
+    {
+      "id": "hunt_howl",
+      "name": "狼群围猎",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后整群同时提速，瞬间形成包夹威势。",
+      "damageFormula": "团队增益",
+      "skillBackground": "真正进入猎杀状态的狼群，不会给敌人留下重新站稳的时间。",
+      "effect": "全体友军攻击速度提升20%，移动速度提升20%，持续5秒"
     }
   ],
   "story": "狼是协同突击位，兼具团队增幅和收割能力。"

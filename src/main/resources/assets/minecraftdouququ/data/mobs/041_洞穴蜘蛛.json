@@ -41,25 +41,36 @@
   "skills": [
     {
       "id": "venom_bite",
-      "name": "剧毒噬咬",
-      "cooldown": 6,
+      "name": "剧毒啃咬",
       "type": "主动",
-      "triggerCondition": "近战命中时",
-      "description": "撕咬附毒，持续消耗目标生命。",
-      "damageFormula": "基础攻击*1.2+1",
-      "skillBackground": "洞穴环境孕育出更强毒性。",
-      "effect": "中毒2秒"
+      "cooldown": 6,
+      "triggerCondition": "自动触发",
+      "description": "快速近身啃咬并附带持续毒伤。",
+      "damageFormula": "基础攻击*1.2",
+      "skillBackground": "洞穴环境让这种小型蛛类进化出更刁钻更狠的毒性。",
+      "effect": "造成120%攻击伤害并中毒2秒"
     },
     {
       "id": "wall_skitter",
       "name": "贴壁疾行",
-      "cooldown": 8,
       "type": "被动",
-      "triggerCondition": "被近战锁定时",
-      "description": "迅速换位，短时提升闪避。",
-      "damageFormula": "无直接伤害",
-      "skillBackground": "洞穴蜘蛛擅长在复杂地形穿梭。",
-      "effect": "闪避+15%持续1.5秒"
+      "cooldown": 0,
+      "triggerCondition": "受击时",
+      "description": "被压制时会立刻变换身位，重新寻找撕咬角度。",
+      "damageFormula": "自身增益",
+      "skillBackground": "洞穴蜘蛛从不和敌人正面换血，它更擅长在缝隙中重新发起扑杀。",
+      "effect": "20%概率使移动速度提升20%，攻击速度提升20%，持续2秒"
+    },
+    {
+      "id": "venom_spread",
+      "name": "毒腺扩散",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后让整队的压血能力更强，持续威胁前排。",
+      "damageFormula": "团队增益",
+      "skillBackground": "更成熟的毒腺会让它身边的猎杀节奏也跟着变快。",
+      "effect": "全体友军攻击速度提升20%，持续5秒"
     }
   ],
   "story": "洞穴蜘蛛是高压近战毒伤位，持续磨血能力强。"

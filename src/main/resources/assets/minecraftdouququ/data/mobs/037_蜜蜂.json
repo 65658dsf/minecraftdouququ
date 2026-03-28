@@ -42,24 +42,35 @@
     {
       "id": "venom_sting",
       "name": "毒针突刺",
-      "cooldown": 6,
       "type": "主动",
-      "triggerCondition": "首次命中时",
-      "description": "刺击附带毒伤，持续消耗目标。",
-      "damageFormula": "基础攻击*1.25+1",
-      "skillBackground": "毒刺是蜜蜂最具威慑力的武器。",
-      "effect": "额外伤害并中毒2秒"
+      "cooldown": 6,
+      "triggerCondition": "自动触发",
+      "description": "高频突刺附带毒伤，持续消耗目标。",
+      "damageFormula": "基础攻击*1.25",
+      "skillBackground": "蜜蜂会把全部威胁感集中在那一根最致命的毒针上。",
+      "effect": "造成125%攻击伤害并中毒2秒"
     },
     {
       "id": "swarm_fury",
-      "name": "群蜂狂怒",
-      "cooldown": 9,
+      "name": "蜂群狂怒",
       "type": "被动",
-      "triggerCondition": "友军阵亡时",
-      "description": "激怒后攻速上升，强化追击。",
-      "damageFormula": "无直接伤害",
-      "skillBackground": "群体受损会触发更强攻击性。",
-      "effect": "攻速+18%持续2秒"
+      "cooldown": 0,
+      "triggerCondition": "受击时",
+      "description": "受伤后会立刻变得更急更凶，追击欲望大增。",
+      "damageFormula": "自身增益",
+      "skillBackground": "一只蜜蜂被激怒后，整团的攻击节奏都会被拉高。",
+      "effect": "20%概率使攻击速度提升20%，持续2秒"
+    },
+    {
+      "id": "queen_signal",
+      "name": "蜂王号令",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后全队进入蜂群节奏，输出频率同步抬升。",
+      "damageFormula": "团队增益",
+      "skillBackground": "更强的蜂群信号会让同伴们在短时间内爆发出更高伤害。",
+      "effect": "全体友军攻击力提升15%，攻击速度提升15%，持续5秒"
     }
   ],
   "story": "蜜蜂是高风险高输出位，爆发强但身板脆。"

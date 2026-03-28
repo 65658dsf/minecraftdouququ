@@ -42,24 +42,35 @@
     {
       "id": "spit_barrage",
       "name": "唾沫连喷",
-      "cooldown": 7,
       "type": "主动",
-      "triggerCondition": "中距离目标出现时",
-      "description": "连续喷吐削弱目标命中与防御。",
-      "damageFormula": "基础攻击*1.12+1",
-      "skillBackground": "羊驼的唾喷可持续干扰敌方状态。",
-      "effect": "额外伤害并降命中1秒"
+      "cooldown": 7,
+      "triggerCondition": "自动触发",
+      "description": "连续喷吐打断节奏，压制敌方前进。",
+      "damageFormula": "基础攻击*1.2",
+      "skillBackground": "羊驼的喷吐并不致命，但足够让敌人烦躁失衡。",
+      "effect": "造成120%攻击伤害并致盲1秒"
     },
     {
       "id": "pack_guard",
-      "name": "驮队守势",
-      "cooldown": 9,
+      "name": "驮队干扰",
       "type": "被动",
-      "triggerCondition": "友军靠近时",
-      "description": "团队站位紧凑时提高自身防御。",
+      "cooldown": 0,
+      "triggerCondition": "受击时",
+      "description": "受到逼近时会本能反制，拖慢对手动作。",
       "damageFormula": "无直接伤害",
-      "skillBackground": "群体防御本能让其更擅长协同。",
-      "effect": "防御+3持续2秒"
+      "skillBackground": "驮队生活让羊驼很擅长用烦人的方式打乱追击者。",
+      "effect": "20%概率使目标减速2秒并致盲1秒"
+    },
+    {
+      "id": "caravan_cover",
+      "name": "驼队掩护",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后队形更稳，前排承压能力同步提升。",
+      "damageFormula": "团队增益",
+      "skillBackground": "经验更足的羊驼会自然拉开阵线，替同伴分担压力。",
+      "effect": "全体友军防御力提升15%，持续5秒"
     }
   ],
   "story": "羊驼是中程干扰位，能在团战中持续提供削弱效果。"

@@ -40,26 +40,37 @@
   },
   "skills": [
     {
-      "id": "lazy_counter",
-      "name": "慵懒反手",
-      "cooldown": 8,
-      "type": "被动",
-      "triggerCondition": "受到连续攻击时",
-      "description": "突然反拍，打断敌方连段。",
-      "damageFormula": "基础攻击*1.18+2",
-      "skillBackground": "看似迟缓却有极强的瞬时爆发。",
-      "effect": "反击伤害并眩晕0.5秒"
-    },
-    {
       "id": "bamboo_focus",
       "name": "竹息调和",
-      "cooldown": 9,
       "type": "主动",
-      "triggerCondition": "生命低于45%",
-      "description": "平稳呼吸回复生命并提升防御。",
-      "damageFormula": "回复=最大生命*0.09",
-      "skillBackground": "稳定节律可快速恢复体能。",
-      "effect": "回复生命并防御+3持续2秒"
+      "cooldown": 9,
+      "triggerCondition": "自动触发",
+      "description": "平稳调息，恢复状态并稳住前排站位。",
+      "damageFormula": "恢复=最大生命20%",
+      "skillBackground": "熊猫看似懒散，但在被逼入战局时会快速调整呼吸与重心。",
+      "effect": "恢复生命并防御力提升20%，持续2秒"
+    },
+    {
+      "id": "lazy_counter",
+      "name": "憨劲反扑",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "受击时",
+      "description": "被逼急时会突然反扑，打乱敌方节奏。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "熊猫并不总是温吞，一旦被连续压迫就会突然爆发。",
+      "effect": "25%概率使目标眩晕1秒并减速1秒"
+    },
+    {
+      "id": "yin_yang_guard",
+      "name": "黑白守势",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后稳定全队阵线，抬高攻防节奏。",
+      "damageFormula": "团队增益",
+      "skillBackground": "当熊猫进入状态后，整条战线都会变得更稳更有韧性。",
+      "effect": "全体友军攻击速度提升15%，防御力提升15%，持续5秒"
     }
   ],
   "story": "熊猫是反击型前排，容错高，适合打断敌方连续输出。"

@@ -1,10 +1,11 @@
 {
-  "id": "minecraft:046",
+  "id": "minecraft:zombie",
   "name": "僵尸",
   "category": "敌对",
   "baseStats": {
     "health": 30,
     "attack": 6.0,
+    "defense": 5.0,
     "moveSpeed": 0.23
   },
   "starProgression": {

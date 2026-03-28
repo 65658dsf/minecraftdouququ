@@ -40,26 +40,37 @@
   },
   "skills": [
     {
-      "id": "ice_roar",
-      "name": "寒域咆哮",
-      "cooldown": 8,
-      "type": "主动",
-      "triggerCondition": "开战3秒后",
-      "description": "咆哮震慑周围目标，压低其攻速。",
-      "damageFormula": "无直接伤害",
-      "skillBackground": "极地领主的威压可直接扰乱敌意。",
-      "effect": "范围敌方攻速下降2秒"
-    },
-    {
       "id": "frost_paw",
       "name": "霜爪拍击",
-      "cooldown": 7,
       "type": "主动",
-      "triggerCondition": "近战命中时",
-      "description": "重爪附寒击，造成高额前排伤害。",
-      "damageFormula": "基础攻击*1.25+3",
-      "skillBackground": "厚掌爆发力在近战中极具破坏力。",
-      "effect": "额外伤害并减速1秒"
+      "cooldown": 7,
+      "triggerCondition": "自动触发",
+      "description": "厚重熊掌拍击目标，连带冻住其节奏。",
+      "damageFormula": "基础攻击*1.25",
+      "skillBackground": "北极熊最直接的压制方式，就是一掌把敌人连同气势一起拍散。",
+      "effect": "造成125%攻击伤害并减速2秒"
+    },
+    {
+      "id": "ice_roar",
+      "name": "寒域咆哮",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "受击时",
+      "description": "被围攻时会爆发出威慑性的怒吼，拖慢近身敌人。",
+      "damageFormula": "无直接伤害",
+      "skillBackground": "极地霸主的威吓不靠技巧，只靠纯粹的体型和压迫感。",
+      "effect": "20%概率使目标眩晕1秒并减速2秒"
+    },
+    {
+      "id": "glacier_guard",
+      "name": "极地护群",
+      "type": "被动",
+      "cooldown": 0,
+      "triggerCondition": "升星时",
+      "description": "升星后大幅强化前线坦度，让友军更敢顶上去。",
+      "damageFormula": "团队增益",
+      "skillBackground": "当北极熊真正进入领地守卫状态时，周围同伴也会变得更稳。",
+      "effect": "全体友军防御力提升20%，持续5秒"
     }
   ],
   "story": "北极熊是重装压制位，适合正面推进与团战控场。"
