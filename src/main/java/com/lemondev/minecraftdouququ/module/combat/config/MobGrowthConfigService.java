@@ -9,7 +9,6 @@ import com.google.gson.JsonParser;
 import com.lemondev.minecraftdouququ.MinecraftDouququMod;
 import com.lemondev.minecraftdouququ.module.combat.attribute.AttackPower;
 import com.lemondev.minecraftdouququ.module.combat.attribute.DefensePower;
-import com.lemondev.minecraftdouququ.module.combat.attribute.EquipmentAttributeNeutralizer;
 import com.lemondev.minecraftdouququ.module.combat.attribute.HealthPoint;
 import java.io.IOException;
 import java.io.Reader;
@@ -107,7 +106,6 @@ public final class MobGrowthConfigService {
         if (moveSpeedAttr != null) {
             moveSpeedAttr.setBaseValue(stats.moveSpeed());
         }
-        EquipmentAttributeNeutralizer.refresh(entity);
         HealthPoint.keepRatioAfterMaxChange(entity, oldMax, oldHealth);
     }
 
